@@ -28,10 +28,18 @@ if str(PROJECT_ROOT) not in sys.path:
 
 import component5.common as c5  # noqa: E402  (path setup must precede import)
 
+def _resolve_dir(rel: str) -> Path:
+    local = PROJECT_ROOT / rel
+    if local.exists():
+        return local
+    bundle = PROJECT_ROOT.parent / "c2_full_bundle" / "c2_full_bundle" / rel
+    return bundle if bundle.exists() else local
+
+
 COMP6_ROOT = PROJECT_ROOT / "component6"
 DEFAULT_OUTPUT_DIR = COMP6_ROOT / "output"
-PREPROC_OUT = PROJECT_ROOT / "preprocessing" / "output"
-COMP2_OUT = PROJECT_ROOT / "component2_entity_relation_extraction" / "output"
+PREPROC_OUT = _resolve_dir("preprocessing/output")
+COMP2_OUT = _resolve_dir("component2_entity_relation_extraction/output")
 
 CUTOFFS: dict[str, tuple[int, ...]] = {
     "NLP": (2021, 2022, 2023),

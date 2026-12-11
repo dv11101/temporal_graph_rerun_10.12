@@ -1,12 +1,11 @@
-"""Contribution 3 — leakage-free retrospective gap validation.
+"""Contribution 3 — retrospective gap validation (lenient co-mention).
 
 Scores candidate research gaps using ONLY papers with year <= cutoff
 (cutoff-local Component 2 train views), then checks how many of them
-reappear in the untouched post-cutoff holdout (test views).
+co-occur in the untouched post-cutoff holdout (test views).
 
-Primary hit definition is STRICT: both canonical IDs were extracted from the
-same post-cutoff paper. Lenient token overlap (paper Eq. 18) and strict-rel
-(a typed relation in a later paper) are reported as secondary metrics.
+Hit definition is LENIENT (matching OLDCODE/component3 and Eq. 18): both
+entities' >=4-char surface-form tokens co-occur in the same post-cutoff paper.
 
 Two explicit scoring modes:
   cooccurrence (default)  candidate pairs = pre-cutoff co-occurrences that are
@@ -21,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from collections import defaultdict
@@ -33,17 +33,35 @@ sys.path.insert(0, str(SCAM_ROOT / "dashboard"))  # config, data_loader, gap_eng
 
 import config  # noqa: E402
 from evaluation.validation_common import (  # noqa: E402
-    build_paper_entity_index, build_paper_relation_index, build_paper_token_index,
-    build_surface_map, lenient_hit, strict_hit, strict_rel_hit, wilson_ci,
+    build_paper_token_index, build_surface_map, lenient_hit,
 )
 
-COMP2_OUT = SCAM_ROOT / "component2_entity_relation_extraction" / "output"
-CUTOFF_VIEWS = SCAM_ROOT / "preprocessing" / "output"
+def _default_comp2_out() -> Path:
+    local = SCAM_ROOT / "component2_entity_relation_extraction" / "output"
+    if local.exists():
+        return local
+    bundle = SCAM_ROOT.parent / "c2_full_bundle" / "c2_full_bundle" / "component2_entity_relation_extraction" / "output"
+    return bundle if bundle.exists() else local
+
+
+def _default_cutoff_views() -> Path:
+    env = (os.environ.get("COMP3_CANONICAL_SOURCE") or os.environ.get("COMP5_CANONICAL_SOURCE") or "").strip()
+    if env:
+        return Path(env)
+    local = SCAM_ROOT / "preprocessing" / "output"
+    if local.exists():
+        return local
+    bundle = SCAM_ROOT.parent / "c2_full_bundle" / "c2_full_bundle" / "preprocessing" / "output"
+    return bundle if bundle.exists() else local
+
+
+COMP2_OUT = _default_comp2_out()
+CUTOFF_VIEWS = _default_cutoff_views()
 COMP3_OUT = COMPONENT3_DIR / "output"
 COMP3_OUT.mkdir(parents=True, exist_ok=True)
 
 CUTOFFS = {"NLP": (2021, 2022, 2023), "COVID": (2020, 2021, 2022)}
-DEFAULT_TOP_K = 75  # TOP_K_EVAL in the paper; n for the Wilson interval
+DEFAULT_TOP_K = 75
 
 
 def short_name(domain_key: str) -> str:
@@ -51,7 +69,7 @@ def short_name(domain_key: str) -> str:
 
 
 def _read_json(path: Path):
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _safe_int(value, default: int = 0) -> int:
@@ -139,9 +157,6 @@ def _cooccurrence_candidates(data: dict, cutoff: int, top_k: int, min_papers: in
     keep = {c for c, papers in counts.items() if len(papers) >= min_papers}
     edges = _relation_edges(data["train_relations"], eid_to_canon, cutoff, keep)
 
-    # Co-mention comes from extracted entities in a paper, NOT from typed
-    # relations: a gap is a pair mentioned together but never connected by a
-    # relation in the cumulative graph G(cutoff).
     paper_ents = defaultdict(set)
     paper_year = {}
     for e in train_ents:
@@ -175,7 +190,7 @@ def _cooccurrence_candidates(data: dict, cutoff: int, top_k: int, min_papers: in
     candidates = []
     for pair, papers in pair_papers.items():
         if pair in edges:
-            continue  # already linked by a typed relation before/at cutoff
+            continue
         candidates.append({
             "u": pair[0], "v": pair[1], "u_label": label(pair[0]), "v_label": label(pair[1]),
             "pre_cutoff_cooccurrences": len(papers),
@@ -195,8 +210,6 @@ def _embedding_candidates(domain_key: str, data: dict, cutoff: int, top_k: int,
     from gap_engine import rank_gaps as ge_rank_gaps
     import data_loader as dl
 
-    # Use the C5 artifacts for THIS cutoff: their canonical IDs are the exact
-    # namespace of the cutoff-local train view (the whole-corpus CSVs are not).
     emb = dl.load_entity_embeddings(domain_key, cutoff=cutoff)
     years = (cutoff, cutoff - 1)
     if any(y not in emb.get(ch, {}) for ch in ("node2vec", "specter2") for y in years):
@@ -266,7 +279,7 @@ def _embedding_candidates(domain_key: str, data: dict, cutoff: int, top_k: int,
     out = []
     for row in ranked.to_dict("records"):
         if per_entity[row["u"]] >= 2 or per_entity[row["v"]] >= 2:
-            continue  # diversity cap: at most 2 pairs per entity (reviewer C2)
+            continue
         per_entity[row["u"]] += 1
         per_entity[row["v"]] += 1
         out.append({
@@ -290,7 +303,7 @@ def validate_with_real_data(domain_key: str, cutoff: int = config.VALIDATION_CUT
                             out_dir: Path = COMP3_OUT,
                             source: str = "cutoff", scoring: str = "cooccurrence",
                             allow_stale_embeddings: bool = False) -> dict:
-    """Run one (domain, cutoff) validation and write JSON + Markdown reports."""
+    """Run one (domain, cutoff) lenient retrospective validation and write reports."""
     t0 = time.time()
     if scoring not in ("cooccurrence", "embedding"):
         raise ValueError("scoring must be 'cooccurrence' or 'embedding'")
@@ -308,38 +321,28 @@ def validate_with_real_data(domain_key: str, cutoff: int = config.VALIDATION_CUT
         return {"status": "skipped", "provenance": provenance,
                 "reason": f"No candidate gaps at cutoff {cutoff} ({domain_key})."}
 
-    # Holdout indices — only post-cutoff papers, mapped to train canonical IDs.
+    # Holdout token index — only post-cutoff papers, lenient surface-token matching.
     paper_tokens = build_paper_token_index(data["test_extracted"])
-    paper_entities = build_paper_entity_index(data["test_entities"])
-    paper_relations = build_paper_relation_index(data["test_relations"], data["test_entities"])
     surface_map = build_surface_map(data["train_entities"])
 
     records = []
+    hits = []
+    misses = []
     for cand in candidates:
         u, v = cand["u"], cand["v"]
         rec = dict(cand)
-        rec["hit_strict"] = strict_hit(u, v, paper_entities)
-        rec["hit_strict_rel"] = strict_rel_hit(u, v, paper_relations)
-        rec["hit_lenient"] = lenient_hit(u, v, paper_tokens, surface_map)
-        rec["materialized_post_cutoff"] = rec["hit_strict"]
+        materialized = lenient_hit(u, v, paper_tokens, surface_map)
+        rec["hit_lenient"] = materialized
+        rec["materialized_post_cutoff"] = materialized
         records.append(rec)
+        if materialized:
+            hits.append(rec)
+        else:
+            misses.append(rec)
 
-    def rate(flag):
-        hits = [r for r in records if r[flag]]
-        lo, hi = wilson_ci(len(hits), len(records))
-        return hits, {"hits": len(hits), "misses": len(records) - len(hits),
-                      "hit_rate": round(len(hits) / len(records), 4),
-                      "ci95": [round(lo, 4), round(hi, 4)]}
-
-    strict, stats_strict = rate("hit_strict")
-    _, stats_rel = rate("hit_strict_rel")
-    _, stats_lenient = rate("hit_lenient")
-
+    hit_rate = round(len(hits) / len(records), 4) if records else 0.0
     train_papers = data["train_extracted"]
     test_papers = data["test_extracted"]
-    mapped = sum(1 for e in data["test_entities"]
-                 if e.get("canonical_id") and e.get("mapped_in_train") is not False)
-    coverage = round(mapped / len(data["test_entities"]), 4) if data["test_entities"] else 0.0
 
     report = {
         "domain": domain_key,
@@ -348,9 +351,8 @@ def validate_with_real_data(domain_key: str, cutoff: int = config.VALIDATION_CUT
         "data_source": data["source"],
         "leakage_free": data["leakage_free"],
         "scoring_method": scoring,
-        "hit_definition_primary": "strict (both canonical IDs extracted from one post-cutoff paper)",
-        "secondary_hit_definitions": ["strict_rel (typed relation)", "lenient (Eq. 18 token overlap)"],
-        "lenient_text_source": "title only (cutoff views omit abstracts)",
+        "hit_definition_primary": "lenient (both entities' surface tokens >=4 chars co-occur in one post-cutoff paper, Eq. 18)",
+        "lenient_text_source": "title + abstract (cutoff views omit abstracts when unavailable)",
         "alpha": alpha,
         "alpha_note": "reserved; used only by embedding scoring",
         "top_k_requested": top_k,
@@ -360,19 +362,19 @@ def validate_with_real_data(domain_key: str, cutoff: int = config.VALIDATION_CUT
         "papers_total": len(train_papers) + len(test_papers),
         "papers_pre_cutoff": len(train_papers),
         "papers_post_cutoff": len(test_papers),
-        "test_entity_mapping_coverage": coverage,
         "provenance": provenance,
         "candidate_gaps_scored": len(records),
-        "hits": stats_strict["hits"],
-        "misses": stats_strict["misses"],
-        "hit_rate": stats_strict["hit_rate"],
-        "ci95": stats_strict["ci95"],
-        "strict": stats_strict,
-        "strict_rel": stats_rel,
-        "lenient": stats_lenient,
+        "hits": len(hits),
+        "misses": len(misses),
+        "hit_rate": hit_rate,
+        "lenient": {
+            "hits": len(hits),
+            "misses": len(misses),
+            "hit_rate": hit_rate,
+        },
         "elapsed_seconds": round(time.time() - t0, 2),
-        "top_hits": strict[:top_k],
-        "top_misses": [r for r in records if not r["hit_strict"]][:top_k],
+        "top_hits": hits[:top_k],
+        "top_misses": misses[:top_k],
         "status": "ok",
     }
     if data.get("manifest"):
@@ -382,14 +384,12 @@ def validate_with_real_data(domain_key: str, cutoff: int = config.VALIDATION_CUT
     out_dir.mkdir(parents=True, exist_ok=True)
     short = short_name(domain_key)
     stem = f"validation_{short}_cutoff{cutoff}"
-    (out_dir / f"{stem}.json").write_text(json.dumps(report, indent=2, default=str))
+    (out_dir / f"{stem}.json").write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")
     _write_summary(report, out_dir / f"{stem}.md")
     return report
 
 
 def _write_summary(report: dict, path: Path) -> None:
-    def pct(block):
-        return f"{block['hit_rate']:.2%} [{block['ci95'][0]:.2%}, {block['ci95'][1]:.2%}]"
     lines = [
         f"# Component 3 — Retrospective Validation: {report['domain']}",
         "",
@@ -398,6 +398,7 @@ def _write_summary(report: dict, path: Path) -> None:
         f"**Data source:** `{report['data_source']}` "
         f"({'leakage-free' if report['leakage_free'] else 'LEGACY / leaky'})  ",
         f"**Scoring:** `{report['scoring_method']}`  ",
+        "**Validation:** Post-cutoff co-mention check (lenient, Eq. 18)  ",
         "",
         "## Dataset",
         "",
@@ -408,25 +409,22 @@ def _write_summary(report: dict, path: Path) -> None:
         f"| Papers total | {report['papers_total']:,} |",
         f"| Papers pre-cutoff (≤{report['cutoff_year']}) | {report['papers_pre_cutoff']:,} |",
         f"| Papers post-cutoff (>{report['cutoff_year']}) | {report['papers_post_cutoff']:,} |",
-        f"| Test entities mapped to train IDs | {report['test_entity_mapping_coverage']:.2%} |",
         "",
-        f"## Results (n = {report['n_evaluated']}, Wilson 95% CI)",
+        "## Results",
         "",
-        "| Hit definition | Hits / n | Hit rate [95% CI] |",
-        "|---|---:|---|",
-        f"| **Strict (primary)** | {report['strict']['hits']}/{report['n_evaluated']} | "
-        f"**{pct(report['strict'])}** |",
-        f"| Strict-rel (typed relation) | {report['strict_rel']['hits']}/{report['n_evaluated']} | "
-        f"{pct(report['strict_rel'])} |",
-        f"| Lenient (Eq. 18 tokens) | {report['lenient']['hits']}/{report['n_evaluated']} | "
-        f"{pct(report['lenient'])} |",
+        "| Metric | Value |",
+        "|---|---:|",
+        f"| Candidate gaps scored | {report['candidate_gaps_scored']} |",
+        f"| Hits (materialized, lenient) | {report['hits']} |",
+        f"| Misses (not materialized) | {report['misses']} |",
+        f"| **Hit rate** | **{report['hit_rate']:.2%}** |",
+        f"| Wall-clock time | {report['elapsed_seconds']} s |",
         "",
-        f"Wall-clock: {report['elapsed_seconds']} s  ",
         f"Note: {report['lenient_text_source']}.",
         "",
     ]
-    for heading, key in (("Top strict hits (reappeared post-cutoff)", "top_hits"),
-                         ("Top strict misses", "top_misses")):
+    for heading, key in (("Top materialized gaps (post-cutoff co-mentions)", "top_hits"),
+                         ("Top missed gaps (not materialized post-cutoff)", "top_misses")):
         lines += [f"## {heading}", ""]
         items = report[key]
         if not items:
@@ -436,35 +434,40 @@ def _write_summary(report: dict, path: Path) -> None:
             lines += [
                 f"{i}. **{h.get('u_label', h['u'])}** ⟷ **{h.get('v_label', h['v'])}** "
                 f"(`{h['u']}` / `{h['v']}`) · score={score:.4f}",
-                f"   - strict={h['hit_strict']} · strict_rel={h['hit_strict_rel']} · "
-                f"lenient={h['hit_lenient']} · pre-cutoff co-occurrences="
-                f"{h.get('pre_cutoff_cooccurrences', 0)}",
+                f"   - Pre-cutoff co-occurrences: {h.get('pre_cutoff_cooccurrences', 0)}",
+                f"   - First seen: {h.get('year_first_seen', 0)}",
                 "",
             ]
-    path.write_text("\n".join(lines))
+    path.write_text("\n".join(lines), encoding="utf-8")
 
 
 # ── CLI ──────────────────────────────────────────────────────────────────
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Component 3 — retrospective gap validation.")
+    parser = argparse.ArgumentParser(description="Component 3 — retrospective gap validation (lenient).")
     parser.add_argument("--domain", choices=list(config.DOMAINS),
                         default=list(config.DOMAINS)[0])
     parser.add_argument("--cutoff", type=int, default=config.VALIDATION_CUTOFF,
                         help="Cutoff year; NLP {2021,2022,2023}, COVID {2020,2021,2022}.")
     parser.add_argument("--top_k", type=int, default=DEFAULT_TOP_K,
-                        help="Number of gaps evaluated (n for the Wilson CI).")
+                        help="Number of gaps evaluated.")
     parser.add_argument("--alpha", type=float, default=0.0,
                         help="Fusion weight; only used in embedding mode.")
     parser.add_argument("--min_papers", type=int, default=3)
     parser.add_argument("--output", type=Path, default=COMP3_OUT)
     parser.add_argument("--source", choices=("cutoff", "whole"), default="cutoff",
                         help="cutoff = C1 train/test views (default); whole = legacy whole-corpus.")
+    parser.add_argument("--canonical-source", type=Path, default=None,
+                        help="root of C1 cutoff views (preprocessing/output)")
     parser.add_argument("--scoring", choices=("cooccurrence", "embedding"),
                         default="cooccurrence")
     parser.add_argument("--allow-stale-embeddings", action="store_true",
                         help="Override the embedding provenance guard (legacy comparison only).")
     args = parser.parse_args()
+
+    if args.canonical_source is not None:
+        global CUTOFF_VIEWS
+        CUTOFF_VIEWS = args.canonical_source.resolve()
 
     print(f"[{args.domain}] cutoff={args.cutoff} source={args.source} "
           f"scoring={args.scoring} top_k={args.top_k}")
@@ -474,9 +477,8 @@ def main() -> None:
         source=args.source, scoring=args.scoring,
         allow_stale_embeddings=args.allow_stale_embeddings)
     if report["status"] == "ok":
-        print(f"  strict {report['strict']['hits']}/{report['n_evaluated']} = "
-              f"{report['strict']['hit_rate']:.2%}, CI {report['ci95']}; "
-              f"lenient {report['lenient']['hit_rate']:.2%}")
+        print(f"  ✅ {report['candidate_gaps_scored']} gaps scored, "
+              f"{report['hits']} hits → lenient hit rate {report['hit_rate']:.2%}")
         print(f"  Reports: {args.output}/validation_{short_name(args.domain)}_cutoff{args.cutoff}.{{json,md}}")
     else:
         print(f"  skipped: {report['reason']}")

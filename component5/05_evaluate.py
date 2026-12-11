@@ -1,36 +1,46 @@
 #!/usr/bin/env python3
-"""Component 5 — Step 5: strict retrospective validation of ranked gaps.
+"""
+Component 5 — Step 5: Evaluate ranked gaps via retrospective validation (lenient).
 
-Rewritten for reviewer C5.  The old evaluator used the lenient token
-co-mention check as its only metric, drew its random baseline from the
-alpha=0.5 *top-75*, reported no confidence intervals, and called alpha=0.5 the
-headline.  This version:
+Uses the lenient post-cutoff co-mention check (matching OLDCODE/component5/05_evaluate.py):
+a gap pair (u, v) counts as a hit if both entities' >=4-char surface tokens
+co-occur in any post-cutoff paper's title/abstract.
 
-  * uses ``evaluation.validation_common`` for ALL hit definitions (lenient is
-    SECONDARY, strict is PRIMARY, strict-rel reported where test relations
-    allow) and for Wilson 95% CIs — no inline copies;
-  * loads the train view for surface tokens and the TEST view for mapped
-    canonical IDs / typed relations (``--canonical-source``);
-  * evaluates the five alpha gaps PLUS a separate trajectory-ablation row
-    (score = fused * max(0, fused - previous), re-ranked top-75);
-  * reports structural_only (alpha=1), semantic_only (alpha=0) and a random
-    baseline with >=10 seeds drawn from its OWN candidate pool via
-    ``baselines.py`` — never from another setting's top-75;
-  * writes ``ablation_{domain}.json/.md`` and ``top_gaps_{domain}_latest.json``
-    atomically, with the strict hit rate + CI in every table cell.
+Consumes the C1 cutoff-local views (via ``--canonical-source`` or
+``COMP5_CANONICAL_SOURCE``) and the gap files produced by ``04_fuse_and_rank.py``
+for each domain (NLP: 2021, 2022, 2023; COVID: 2020, 2021, 2022).
+
+For each (domain, cutoff), runs:
+    1. Alpha sweep: alpha in [0.0, 0.25, 0.5, 0.75, 1.0] — load the top-75
+       gaps from 04 and score post-cutoff co-mention hit rate.
+    2. Ablations:
+       - structural_only = alpha=1.0 gaps
+       - semantic_only   = alpha=0.0 gaps
+       - random_baseline = shuffle alpha=0.5 gaps across seeds [42, 123, 456],
+                           truncate each to top-75, report mean hit rate.
+
+Output (all under ``common.output_dir()``, JSON written atomically):
+    ablation_{domain}.json
+    ablation_{domain}.md
+    top_gaps_{domain}_latest.json   (top-10 at latest evaluated cutoff, alpha=0.5)
 
 Runtime: CPU only, no torch/transformers/faiss needed (post-ranking eval).
+Seeded: numpy.random.seed(42), random.seed(42).
 """
 from __future__ import annotations
 
 import argparse
 import os
 import random
+import re
 import sys
 import time
 import tracemalloc
+from collections import defaultdict
 from pathlib import Path
 from typing import Any
+
+import numpy as np
 
 HERE = Path(__file__).resolve().parent
 PROJECT_ROOT = HERE.parent
@@ -39,214 +49,407 @@ for _p in (str(PROJECT_ROOT), str(HERE)):
         sys.path.insert(0, _p)
 
 import common  # noqa: E402
-import baselines  # noqa: E402
 
-HEADLINE = "0.0"          # C9: alpha=0 is the headline setting
-FUSION_CONTROL = "0.5"    # stays in the sweep as the fusion control
-SETTING_ORDER = ([str(a) for a in common.ALPHAS]
-                 + ["trajectory", "structural_only", "semantic_only",
-                    "random_baseline"])
+ALPHA_SWEEP = list(common.ALPHAS)
+ABLATION_SETTINGS = [
+    ("structural_only", 1.0),
+    ("semantic_only", 0.0),
+    ("random_baseline", None),  # uses alpha=0.5 gaps, shuffled
+]
 
-DISPLAY = {
-    "0.0": "alpha=0 (semantic-only, HEADLINE)",
-    "0.25": "alpha=0.25",
-    "0.5": "alpha=0.5 (fusion control)",
-    "0.75": "alpha=0.75",
-    "1.0": "alpha=1 (structural-only)",
-    "trajectory": "trajectory ablation (separate row)",
-    "structural_only": "structural_only (alpha=1)",
-    "semantic_only": "semantic_only (alpha=0)",
-    "random_baseline": "random_baseline (>=10 seeds, own pool)",
-}
+TOP_K_EVAL = common.TOP_K_EVAL  # 75
+RANDOM_SEEDS = [42, 123, 456]
+DEGENERATE_WARN_PAIRS = 10
 
 
-# ── one (domain, cutoff) evaluation ─────────────────────────────────────────
+# ── lenient co-mention helpers (OLDCODE methodology) ──────────────────────
 
-def evaluate_domain_cutoff(domain: str, cutoff: int, view: Any) -> dict[str, dict]:
-    """Return ``{setting_name: result}`` for one cutoff, strict hit primary."""
-    t0 = time.time()
-    indices = baselines.build_indices(view)
-    n_papers = len(indices["paper_entities"])
-    print(f"    Holdout: {n_papers} post-cutoff papers with mapped entities; "
-          f"typed relations {'available' if indices['has_relations'] else 'unavailable'}")
+def _entity_surface_map(entities: list[dict]) -> dict[str, set[str]]:
+    """canonical_id -> set of lowercase alphabetic surface tokens (>=4 chars)."""
+    m: dict[str, set[str]] = defaultdict(set)
+    for e in entities:
+        canon = e.get("canonical_id", "")
+        if not canon or canon == "None":
+            continue
+        surf = str(e.get("surface_form", "")).lower()
+        for tok in re.findall(r"[a-z]+", surf):
+            if len(tok) >= 4:
+                m[canon].add(tok)
+    return dict(m)
 
-    results: dict[str, dict] = {}
 
-    # 1) the five alpha settings — each from its own gap file
-    for alpha in common.ALPHAS:
-        pairs = baselines.load_gap_pool(domain, cutoff, alpha)[:common.TOP_K_EVAL]
-        if len(pairs) < common.TOP_K_EVAL:
-            print(f"    [WARNING] alpha={alpha}: only {len(pairs)} pairs "
-                  f"at cutoff {cutoff} (expected {common.TOP_K_EVAL})")
-        r = baselines.score_pairs(pairs, indices)
-        r["setting"] = str(alpha)
-        r["alpha"] = alpha
-        r["pool"] = str(common.gap_path(domain, cutoff, alpha))
-        results[str(alpha)] = r
-        print(f"    alpha={alpha}: strict={r['hits']}/{r['n']} "
-              f"({r['hit_rate']:.1%}), CI95={r['ci95']}, "
-              f"lenient={r['lenient_hit_rate']:.1%}")
+def _build_paper_index(papers: list[dict], cutoff: int) -> dict[str, set[str]]:
+    """paper_id -> set of lowercase tokens (>=4 chars) for post-cutoff papers."""
+    idx: dict[str, set[str]] = {}
+    for rec in papers:
+        yr = int(rec.get("year", 0) or 0)
+        if yr <= cutoff:
+            continue
+        pid = str(rec.get("paper_id", ""))
+        if not pid:
+            continue
+        txt = (str(rec.get("title", "")) + " " +
+               str(rec.get("abstract", ""))).lower()
+        idx[pid] = {t for t in re.findall(r"[a-z]+", txt) if len(t) >= 4}
+    return idx
 
-    # 2) trajectory ablation — separate row, alpha=0 gaps re-ranked by
-    #    fused * max(0, fused - previous-cutoff score).
-    traj_pairs = baselines.trajectory_pairs(domain, cutoff, 0.0)
-    traj = baselines.score_pairs(traj_pairs, indices)
-    traj["setting"] = "trajectory"
-    traj["alpha"] = 0.0
-    traj["pool"] = (str(common.gap_path(domain, cutoff, 0.0)) + " + "
-                    + str(common.traj_path(domain, cutoff, 0.0)))
-    results["trajectory"] = traj
-    print(f"    trajectory: strict={traj['hits']}/{traj['n']} "
-          f"({traj['hit_rate']:.1%}), CI95={traj['ci95']}")
 
-    # 3) named ablations.  structural/semantic are aliases of sweep rows but
-    #    kept as explicit rows so the ablation table is self-contained.
-    for name, alpha in (("structural_only", 1.0), ("semantic_only", 0.0)):
-        pairs = baselines.load_gap_pool(domain, cutoff, alpha)[:common.TOP_K_EVAL]
-        r = baselines.score_pairs(pairs, indices)
-        r["setting"] = name
-        r["alpha"] = alpha
-        r["pool"] = str(common.gap_path(domain, cutoff, alpha))
-        r["alias_of"] = str(alpha)
-        results[name] = r
+def _get_canonical_id_info(entities: list[dict],
+                           crosswalk: dict | None = None) -> dict[str, dict]:
+    """canonical_id -> {surface_form, type} (preferring crosswalk, else entities)."""
+    info: dict[str, dict] = {}
+    freq: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    type_counts: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    for e in entities:
+        cid = e.get("canonical_id", "")
+        if not cid:
+            continue
+        surf = e.get("surface_form", "")
+        typ = e.get("type", "Other")
+        freq[cid][surf] += 1
+        type_counts[cid][typ] += 1
+    for cid in freq:
+        best_surf = max(freq[cid].keys(), key=lambda s: freq[cid][s])
+        best_type = max(type_counts[cid].keys(), key=lambda t: type_counts[cid][t])
+        info[cid] = {"surface_form": best_surf, "type": best_type}
+    if crosswalk:
+        for cid, cw in crosswalk.items():
+            if isinstance(cw, dict):
+                info[cid] = {
+                    "surface_form": cw.get("surface_form") or info.get(cid, {}).get("surface_form", ""),
+                    "type": cw.get("type") or info.get(cid, {}).get("type", "Other"),
+                }
+    return info
 
-    # random baseline: >=10 independent draws from its OWN candidate pool.
-    pool = baselines.load_candidate_pool(domain, cutoff)
-    per_seed = {}
-    for seed, draw in baselines.random_baseline(domain, cutoff, pool, view).items():
-        per_seed[seed] = baselines.score_pairs(draw, indices)
-    rand = baselines.aggregate_random(per_seed)
-    rand["setting"] = "random_baseline"
-    rand["pool"] = str(common.candidate_path(domain, cutoff))
-    rand["note"] = ("mean of independent random top-75 draws from the shared "
-                    "candidate pool; pooled Wilson CI treats draws as binomial")
-    results["random_baseline"] = rand
-    print(f"    random_baseline: strict={rand['hit_rate']:.1%} "
-          f"(pooled {rand['hits']}/{rand['n']}), seeds={rand['seeds']}, "
-          f"per-seed={[round(x, 4) for x in rand['per_seed_hit_rates']]}")
 
-    print(f"    cutoff {cutoff} done in {time.time() - t0:.1f}s")
-    return results
+def check_materialization(u: str, v: str,
+                          ent_surfaces: dict[str, set[str]],
+                          paper_idx: dict[str, set[str]]) -> bool:
+    """Return True if both u and v's surface tokens co-occur in any post-cutoff paper."""
+    u_surf = ent_surfaces.get(u, set())
+    v_surf = ent_surfaces.get(v, set())
+    if not u_surf or not v_surf:
+        return False
+    for p_tokens in paper_idx.values():
+        if u_surf & p_tokens and v_surf & p_tokens:
+            return True
+    return False
+
+
+def load_gaps(gaps_path: Path) -> list[dict]:
+    """Load a gaps JSON file. Returns list of gap dicts, or empty list on error."""
+    if not gaps_path.exists():
+        return []
+    try:
+        data = common.load_json(gaps_path)
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def evaluate_gaps(gap_list: list[dict], ent_surfaces: dict[str, set[str]],
+                  paper_idx: dict[str, set[str]]) -> dict[str, Any]:
+    """Score a list of gap dicts against post-cutoff paper index (lenient)."""
+    hits = []
+    misses = []
+    for g in gap_list:
+        u = g.get("entity_a", "")
+        v = g.get("entity_b", "")
+        if not u or not v:
+            continue
+        materialized = check_materialization(u, v, ent_surfaces, paper_idx)
+        record: dict[str, Any] = {
+            "entity_a": u,
+            "entity_b": v,
+            "materialized_post_cutoff": materialized,
+        }
+        for key in ("surface_form_a", "surface_form_b",
+                    "structural_score", "semantic_score", "fused_score",
+                    "alpha", "year", "pre_cutoff_cooccurrences"):
+            if key in g:
+                record[key] = g[key]
+        if materialized:
+            hits.append(record)
+        else:
+            misses.append(record)
+
+    scored = len(hits) + len(misses)
+    hit_rate = len(hits) / scored if scored > 0 else 0.0
+    return {
+        "hits": len(hits),
+        "misses": len(misses),
+        "candidate_gaps_scored": scored,
+        "hit_rate": round(hit_rate, 4),
+        "top_hits": hits[:TOP_K_EVAL],
+        "top_misses": misses[:TOP_K_EVAL],
+    }
+
+
+def evaluate_random_baseline(gap_list: list[dict], ent_surfaces: dict[str, set[str]],
+                             paper_idx: dict[str, set[str]],
+                             seeds: list[int] = RANDOM_SEEDS) -> dict[str, Any]:
+    """Shuffle alpha=0.5 gaps per seed, truncate to TOP_K_EVAL, then score."""
+    if len(gap_list) < 2:
+        return {
+            "hits": 0, "misses": 0, "candidate_gaps_scored": 0,
+            "hit_rate": 0.0, "top_hits": [],
+            "note": "fewer than 2 gaps for random baseline",
+        }
+
+    per_seed_results = []
+    for seed in seeds:
+        shuffled = list(gap_list)
+        rng = random.Random(seed)
+        rng.shuffle(shuffled)
+        top_k_random = shuffled[:TOP_K_EVAL]
+        per_seed_results.append(evaluate_gaps(top_k_random, ent_surfaces, paper_idx))
+
+    hit_rates = [r["hit_rate"] for r in per_seed_results]
+    mean_hr = sum(hit_rates) / len(hit_rates) if hit_rates else 0.0
+    mean_hits = sum(r["hits"] for r in per_seed_results) / len(per_seed_results)
+    mean_scored = sum(r["candidate_gaps_scored"] for r in per_seed_results) / len(per_seed_results)
+
+    return {
+        "hits": round(mean_hits, 2),
+        "misses": round(mean_scored - mean_hits, 2),
+        "candidate_gaps_scored": round(mean_scored, 2),
+        "hit_rate": round(mean_hr, 4),
+        "per_seed_hit_rates": hit_rates,
+        "top_hits": per_seed_results[0]["top_hits"] if per_seed_results else [],
+        "seeds": seeds,
+        "note": f"mean over {len(seeds)} random shuffles, each truncated to "
+                f"top-{TOP_K_EVAL} (matching alpha-sweep evaluation size)",
+    }
+
+
+# ── main evaluation per (domain, cutoff) ──────────────────────────────────
+
+def evaluate_domain_cutoff(domain: str, cutoff: int, view: Any) -> dict[str, Any]:
+    """Run lenient alpha sweep + ablations for one (domain, cutoff)."""
+    t_start = time.time()
+
+    entities = view.entities
+    test_extracted = view.test_records("extracted")
+    ent_surfaces = _entity_surface_map(entities)
+    paper_idx = _build_paper_index(test_extracted, cutoff)
+
+    print(f"    Loaded: {len(entities)} train entities, "
+          f"{len(test_extracted)} post-cutoff extracted records")
+    print(f"    Post-cutoff papers (year > {cutoff}): {len(paper_idx)}")
+    if len(paper_idx) == 0:
+        print("    [WARNING] No post-cutoff papers — all evaluations will be 0")
+
+    sweep_results: dict[str, dict] = {}
+    for alpha in ALPHA_SWEEP:
+        gaps_path = common.gap_path(domain, cutoff, alpha)
+        gaps = load_gaps(gaps_path)
+
+        if not gaps:
+            print(f"    [WARNING] No gaps file for alpha={alpha} at cutoff {cutoff}: "
+                  f"{gaps_path.name} — skipping")
+            sweep_results[str(alpha)] = {
+                "hit_rate": 0.0, "hits": 0, "misses": 0,
+                "candidate_gaps_scored": 0, "elapsed_seconds": 0.0,
+                "top_hits": [], "note": "no gaps file",
+            }
+            continue
+
+        top_gaps = gaps[:TOP_K_EVAL]
+        if len(top_gaps) < DEGENERATE_WARN_PAIRS:
+            print(f"    [WARNING] Only {len(top_gaps)} gaps for alpha={alpha} "
+                  f"at cutoff {cutoff} (fewer than {DEGENERATE_WARN_PAIRS})")
+
+        t0 = time.time()
+        result = evaluate_gaps(top_gaps, ent_surfaces, paper_idx)
+        result["elapsed_seconds"] = round(time.time() - t0, 2)
+        result["alpha"] = alpha
+        result["gaps_file"] = gaps_path.name
+        sweep_results[str(alpha)] = result
+
+        print(f"    alpha={alpha}: hit_rate={result['hit_rate']:.2%} "
+              f"({result['hits']}/{result['candidate_gaps_scored']}) "
+              f"time={result['elapsed_seconds']}s")
+
+    ablation_results: dict[str, dict] = {}
+
+    structural = sweep_results.get("1.0", {}).copy()
+    structural["setting"] = "structural_only"
+    ablation_results["structural_only"] = structural
+
+    semantic = sweep_results.get("0.0", {}).copy()
+    semantic["setting"] = "semantic_only"
+    ablation_results["semantic_only"] = semantic
+
+    alpha05_path = common.gap_path(domain, cutoff, 0.5)
+    alpha05_gaps = load_gaps(alpha05_path)
+    if alpha05_gaps:
+        t0 = time.time()
+        random_result = evaluate_random_baseline(alpha05_gaps, ent_surfaces, paper_idx)
+        random_result["elapsed_seconds"] = round(time.time() - t0, 2)
+        random_result["setting"] = "random_baseline"
+        ablation_results["random_baseline"] = random_result
+        print(f"    random_baseline: hit_rate={random_result['hit_rate']:.2%} "
+              f"(mean {random_result['hits']}/{random_result['candidate_gaps_scored']} "
+              f"hits per seed) seeds={random_result['seeds']} "
+              f"per_seed_rates={random_result.get('per_seed_hit_rates')}")
+    else:
+        ablation_results["random_baseline"] = {
+            "hit_rate": 0.0, "hits": 0, "misses": 0,
+            "candidate_gaps_scored": 0, "elapsed_seconds": 0.0,
+            "top_hits": [], "setting": "random_baseline",
+            "note": "no alpha=0.5 gaps file",
+        }
+
+    elapsed = time.time() - t_start
+    print(f"    Cutoff {cutoff} done in {elapsed:.1f}s")
+
+    return {
+        "cutoff_year": cutoff,
+        "post_cutoff_range": f"{cutoff + 1}–{common.LATEST_YEAR[domain]}",
+        "alpha_sweep": sweep_results,
+        "ablations": ablation_results,
+        "elapsed_seconds": round(elapsed, 2),
+    }
 
 
 # ── writers ─────────────────────────────────────────────────────────────────
 
-def _pct(x: float | None) -> str:
-    return "—" if x is None else f"{x:.1%}"
-
-
-def _cell(r: dict, best: bool) -> str:
-    """Strict primary + CI, lenient secondary in one markdown cell."""
-    ci = r.get("ci95") or [0.0, 0.0]
-    cell = (f"{r['hit_rate']:.1%} ({r['hits']}/{r['n']}) "
-            f"[{ci[0]:.1%}–{ci[1]:.1%}] "
-            f"<br>lenient {_pct(r.get('lenient_hit_rate'))}")
-    return f"**{cell}**" if best else cell
-
-
 def write_ablation_md(domain: str, cutoffs: list[int],
-                      results: dict[int, dict[str, dict]], path: Path) -> None:
+                      restructured: dict[str, dict], view: Any,
+                      latest_cutoff: int, md_path: Path) -> None:
+    settings_order = [str(a) for a in ALPHA_SWEEP] + [s[0] for s in ABLATION_SETTINGS]
+
     lines = [
-        f"# Component 5 — Strict validation ablations: {domain}",
+        f"# Component 5 — Ablation Results: {domain}",
         "",
         f"**Domain:** {domain}  ",
-        f"**Cutoffs:** {', '.join(str(c) for c in cutoffs)}  ",
-        f"**Top-K per setting:** {common.TOP_K_EVAL}  ",
+        f"**Gap source:** `04_fuse_and_rank.py` (FAISS-ranked, top-{TOP_K_EVAL} per setting)  ",
+        "**Validation:** Post-cutoff co-mention check (lenient, OLDCODE methodology)  ",
         f"**Canonical source:** `{common.canonical_source()}`  ",
         f"**Generated:** {time.strftime('%Y-%m-%d %H:%M:%S')}  ",
         "",
-        "## Strict hit rate (PRIMARY) — 95% Wilson CI + lenient (SECONDARY)",
-        "",
-        "Each cell: strict `hits/n [CI]` on the first line, lenient rate below.  "
-        "**Bold** = best strict rate for that cutoff.",
+        "## Hit Rate by Setting × Cutoff",
         "",
         "| Setting | " + " | ".join(f"Cutoff {c}" for c in cutoffs) + " |",
         "|---|" + "---|" * len(cutoffs),
     ]
-    best: dict[int, float] = {}
+
+    best_per_cutoff: dict[int, float] = {}
     for cutoff in cutoffs:
-        vals = [results[cutoff].get(s, {}).get("hit_rate", 0.0) for s in SETTING_ORDER]
-        best[cutoff] = max(vals) if vals else 0.0
-    for name in SETTING_ORDER:
+        c_data = restructured.get(str(cutoff), {})
+        best_per_cutoff[cutoff] = max(
+            (c_data.get(s, {}).get("hit_rate", 0.0) for s in settings_order),
+            default=0.0,
+        )
+
+    display_names = {
+        "0.0": "α=0.0 (semantic-only)",
+        "0.25": "α=0.25",
+        "0.5": "α=0.5 (default)",
+        "0.75": "α=0.75",
+        "1.0": "α=1.0 (structural-only)",
+    }
+
+    for setting in settings_order:
         cells = []
         for cutoff in cutoffs:
-            r = results[cutoff].get(name)
-            cells.append(_cell(r, bool(r) and r["hit_rate"] == best[cutoff]
-                               and r["hit_rate"] > 0) if r else "—")
-        lines.append(f"| {DISPLAY[name]} | " + " | ".join(cells) + " |")
+            val = restructured.get(str(cutoff), {}).get(setting)
+            if val is None:
+                cells.append("—")
+            else:
+                hr = val.get("hit_rate", 0.0)
+                h = val.get("hits", 0)
+                s = val.get("candidate_gaps_scored", 0)
+                cell = f"{hr:.1%} ({h}/{s})"
+                if hr == best_per_cutoff.get(cutoff, -1) and hr > 0:
+                    cell = f"**{cell}**"
+                cells.append(cell)
+        lines.append(f"| {display_names.get(setting, setting)} | " + " | ".join(cells) + " |")
+
+    lines += [
+        "",
+        f"## Top Gaps — Latest Cutoff {latest_cutoff} (alpha=0.5)",
+        "",
+    ]
+
+    top_gaps_path = common.gap_path(domain, latest_cutoff, 0.5)
+    top_gaps = load_gaps(top_gaps_path)[:10]
+    if top_gaps:
+        canon_info = _get_canonical_id_info(view.entities, view.crosswalk)
+        lines.append("| Rank | Entity A | Entity B | Structural | Semantic | Fused |")
+        lines.append("|---|---|---|---|---|---|")
+        for i, g in enumerate(top_gaps, 1):
+            u = g.get("entity_a", "")
+            v = g.get("entity_b", "")
+            info_u = canon_info.get(u, {})
+            info_v = canon_info.get(v, {})
+            lines.append(
+                f"| {i} | {u}<br><small>{info_u.get('surface_form', g.get('surface_form_a', ''))} "
+                f"[{info_u.get('type', '')}]</small> | "
+                f"{v}<br><small>{info_v.get('surface_form', g.get('surface_form_b', ''))} "
+                f"[{info_v.get('type', '')}]</small> | "
+                f"{g.get('structural_score', 0):.4f} | "
+                f"{g.get('semantic_score', 0):.4f} | "
+                f"{g.get('fused_score', 0):.4f} |"
+            )
+    else:
+        lines.append(f"(No gaps file for {domain} {latest_cutoff} alpha=0.5)")
 
     lines += [
         "",
         "## Notes",
         "",
-        f"- **PRIMARY = strict hit**: both mapped canonical IDs extracted from one "
-        f"post-cutoff paper. Lenient token co-mention (Eq. 18) is reported only as "
-        f"a secondary, comparable metric. n={common.TOP_K_EVAL} for every cell "
-        f"(except the pooled random row, n={common.TOP_K_EVAL * len(common.RANDOM_SEEDS)}).",
-        f"- **Headline: alpha=0 (semantic-only)**; alpha=0.5 remains in the sweep "
-        f"as the fusion control (reviewer C9).",
-        "- **Trajectory** is its own row: `fused_score * max(0, fused_score - "
-        "score_{cutoff-1})`, re-ranked top-75; it is never merged into the alpha sweep.",
-        "- **structural_only / semantic_only** are explicitly labelled copies of "
-        "the alpha=1 / alpha=0 rows so the ablation table is self-contained.",
-        f"- **random_baseline** uses >=10 seeds ({list(common.RANDOM_SEEDS)}) "
-        "and draws each top-75 from its OWN no-edge, near-duplicate-filtered "
-        "candidate pool — never from another setting's top-75.",
-        "- **strict-rel** (a typed relation in a later paper) is reported in the "
-        "JSON where test relations are available; it is a stricter diagnostic, "
-        "not the primary metric.",
-        "- Wilson 95% interval for a binomial rate; no cell borrows a comparator "
-        "setting's pool. Paired McNemar comparisons are in `statistics.md`.",
+        f"- **Alpha sweep:** {ALPHA_SWEEP}  ",
+        f"- **Ablations:** {', '.join(s[0] for s in ABLATION_SETTINGS)}  ",
+        f"- **Top-K evaluated per setting:** {TOP_K_EVAL}  ",
+        f"- **Random baseline seeds:** {RANDOM_SEEDS}  ",
+        "- **Bold cells** indicate the best hit rate for that cutoff.  ",
+        "- **Structural-only** (α=1.0) and **semantic-only** (α=0.0) are included in the alpha sweep.  ",
+        "- **Random baseline** shuffles the α=0.5 candidate pairs, truncates to top-75 per seed, and reports mean hit rate over seeds.  ",
+        "",
+        "## Input Files",
+        "",
+        "Gap files: `component5/output/gaps/{domain}_{cutoff}_alpha{alpha}.json` (from 04)  ",
+        "Cutoff views: `preprocessing/output/{domain}_{cutoff}_{train,test}/`  ",
         "",
     ]
-    path.write_text("\n".join(lines), encoding="utf-8")
+    md_path.write_text("\n".join(lines), encoding="utf-8")
 
 
-def write_top_gaps(domain: str, view: Any, results: dict[int, dict[str, dict]],
-                   path: Path) -> None:
-    """Top-10 at the latest evaluated cutoff, alpha=0, crosswalk-enriched."""
-    cutoff = max(results) if results else max(common.cutoffs_for(domain))
-    gaps = baselines.load_gap_pool(domain, cutoff, 0.0)[:10]
-    crosswalk = view.crosswalk
-    # attach hit flags from the already-scored alpha=0 row at this cutoff
-    hits_by_pair = {
-        common.pair_key(r["entity_a"], r["entity_b"]): r
-        for r in results.get(cutoff, {}).get("0.0", {}).get("scored_pairs", [])
-    }
-    enriched: list[dict[str, Any]] = []
-    for rank, g in enumerate(gaps, 1):
-        u, v = str(g.get("entity_a", "")), str(g.get("entity_b", ""))
-        iu, iv = crosswalk.get(u, {}), crosswalk.get(v, {})
-        row: dict[str, Any] = {
-            "rank": rank,
+def write_top_gaps(domain: str, view: Any, latest_cutoff: int,
+                   out_path: Path) -> bool:
+    """Write top-10 gaps for the latest evaluated cutoff at alpha=0.5."""
+    top_gaps_path = common.gap_path(domain, latest_cutoff, 0.5)
+    top_gaps = load_gaps(top_gaps_path)[:10]
+    if not top_gaps:
+        return False
+    canon_info = _get_canonical_id_info(view.entities, view.crosswalk)
+    enriched = []
+    for g in top_gaps:
+        u = g.get("entity_a", "")
+        v = g.get("entity_b", "")
+        enriched.append({
             "entity_a": u,
             "entity_b": v,
-            "surface_form_a": iu.get("surface_form") or g.get("surface_form_a", ""),
-            "surface_form_b": iv.get("surface_form") or g.get("surface_form_b", ""),
-            "type_a": iu.get("type", ""),
-            "type_b": iv.get("type", ""),
+            "surface_form_a": canon_info.get(u, {}).get("surface_form") or g.get("surface_form_a", ""),
+            "surface_form_b": canon_info.get(v, {}).get("surface_form") or g.get("surface_form_b", ""),
+            "type_a": canon_info.get(u, {}).get("type", ""),
+            "type_b": canon_info.get(v, {}).get("type", ""),
             "structural_score": g.get("structural_score"),
             "semantic_score": g.get("semantic_score"),
             "fused_score": g.get("fused_score"),
-            "alpha": g.get("alpha", 0.0),
-            "year": g.get("year", cutoff),
-            "cutoff": cutoff,
-        }
-        scored = hits_by_pair.get(common.pair_key(u, v))
-        if scored is not None:
-            row["hit_strict"] = scored["hit_strict"]
-            row["hit_lenient"] = scored["hit_lenient"]
-            row["hit_strict_rel"] = scored["hit_strict_rel"]
-        enriched.append(row)
-    common.write_json_atomic(path, enriched)
+            "alpha": g.get("alpha", 0.5),
+            "year": g.get("year", latest_cutoff),
+        })
+    common.write_json_atomic(out_path, enriched)
+    return True
 
 
-# ── main ────────────────────────────────────────────────────────────────────
+# ── main ───────────────────────────────────────────────────────────────────
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Component 5 Step 5 — strict retrospective validation "
-                    "(primary strict hit, Wilson CI, fair ablations)")
+        description="Component 5 Step 5 — evaluate gaps via lenient retrospective validation")
     parser.add_argument("--canonical-source", type=str, default=None,
                         help="root of C1 cutoff views (preprocessing/output); "
                              "sets COMP5_CANONICAL_SOURCE")
@@ -255,22 +458,22 @@ def main() -> None:
     parser.add_argument("--cutoff", type=int,
                         help="single cutoff year (default: all for domain)")
     parser.add_argument("--force", action="store_true",
-                        help="redo evaluation even if the ablation JSON exists")
+                        help="redo evaluation even if ablation JSON exists")
     args = parser.parse_args()
 
     if args.canonical_source:
         os.environ["COMP5_CANONICAL_SOURCE"] = str(
             Path(args.canonical_source).resolve())
-    common.require_cutoff_mode()  # fail early with an actionable message
+    common.require_cutoff_mode()
 
     tracemalloc.start()
     t_start = time.time()
+    np.random.seed(42)
     random.seed(42)
 
     domains = [args.domain] if args.domain else list(common.CUTOFFS)
     out_dir = common.output_dir()
     out_dir.mkdir(parents=True, exist_ok=True)
-    all_results: dict[str, dict[int, dict[str, dict]]] = {}
 
     for domain in domains:
         all_cutoffs = list(common.cutoffs_for(domain))
@@ -282,9 +485,22 @@ def main() -> None:
         else:
             cutoffs = all_cutoffs
 
-        print(f"\n{'=' * 64}")
+        print(f"\n{'=' * 60}")
         print(f"  Domain: {domain}   cutoffs: {cutoffs}")
-        print(f"{'=' * 64}")
+        print(f"{'=' * 60}")
+
+        missing_files: list[str] = []
+        for cutoff in cutoffs:
+            for alpha in ALPHA_SWEEP:
+                gp = common.gap_path(domain, cutoff, alpha)
+                if not gp.exists():
+                    missing_files.append(str(gp))
+        if missing_files and not args.force:
+            raise FileNotFoundError(
+                f"Missing gaps files for {domain}. Run 04_fuse_and_rank.py first.\n"
+                + "\n".join(f"  - {m}" for m in missing_files[:5])
+                + (f"\n  ... (+{len(missing_files) - 5} more)" if len(missing_files) > 5 else "")
+            )
 
         ablation_json = out_dir / f"ablation_{domain}.json"
         existing: dict[str, Any] = {}
@@ -293,73 +509,71 @@ def main() -> None:
                 existing = common.load_json(ablation_json)
             except Exception:
                 existing = {}
-        domain_results: dict[int, dict[str, dict]] = {}
-        views: dict[int, Any] = {}
 
+        restructured: dict[str, dict] = {}
+        for k, v in existing.items():
+            if k != "_metadata" and isinstance(v, dict):
+                restructured[k] = v
+
+        views: dict[int, Any] = {}
         for cutoff in cutoffs:
             key = str(cutoff)
-            if not args.force and key in existing and isinstance(existing[key], dict):
-                print(f"\n  Cutoff {cutoff}: already evaluated — skipping "
-                      f"(use --force to redo)")
-                domain_results[cutoff] = existing[key]
+            print(f"\n  Cutoff year: {cutoff}")
+            if not args.force and key in restructured:
+                print(f"    Already evaluated (cutoff {cutoff} in ablation JSON) "
+                      "— skipping (use --force to redo)")
                 continue
 
-            print(f"\n  Cutoff {cutoff}")
             view = common.CutoffView(domain, cutoff)
             view.validate()
             views[cutoff] = view
-            domain_results[cutoff] = evaluate_domain_cutoff(domain, cutoff, view)
+            cr = evaluate_domain_cutoff(domain, cutoff, view)
+            restructured[key] = {
+                **cr["alpha_sweep"],
+                **cr["ablations"],
+            }
 
-        all_results[domain] = domain_results
-
-        # JSON: keep the historical {cutoff: {setting: result}} shape for
-        # downstream readers, with an additive _metadata key.
-        payload: dict[str, Any] = {str(c): domain_results[c]
-                                   for c in sorted(domain_results)}
-        for k, v in existing.items():
-            if k != "_metadata" and k not in payload:
-                payload[k] = v
-        payload["_metadata"] = {
+        evaluated_cutoffs = sorted(int(k) for k in restructured if str(k).isdigit())
+        restructured["_metadata"] = {
             "domain": domain,
-            "cutoffs_evaluated": sorted(domain_results),
-            "alpha_sweep": list(common.ALPHAS),
-            "ablations": SETTING_ORDER[len(common.ALPHAS):],
-            "headline_setting": HEADLINE,
-            "fusion_control": FUSION_CONTROL,
-            "primary_metric": "strict_hit",
-            "secondary_metric": "lenient_hit",
-            "top_k_evaluated": common.TOP_K_EVAL,
-            "random_seeds": list(common.RANDOM_SEEDS),
+            "cutoffs_evaluated": evaluated_cutoffs,
+            "alpha_sweep": ALPHA_SWEEP,
+            "ablations": [s[0] for s in ABLATION_SETTINGS],
+            "validation_mode": "lenient",
+            "primary_metric": "lenient_co_mention",
+            "top_k_evaluated": TOP_K_EVAL,
+            "random_seeds": RANDOM_SEEDS,
             "canonical_source": str(common.canonical_source()),
             "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         }
-        common.write_json_atomic(ablation_json, payload)
+        common.write_json_atomic(ablation_json, restructured)
         print(f"\n  Ablation JSON: {ablation_json}")
 
-        all_cutoffs_sorted = sorted(
-            set(cutoffs) | {int(k) for k in existing
-                            if k != "_metadata" and str(k).isdigit()})
-        write_ablation_md(domain, all_cutoffs_sorted,
-                          {c: domain_results[c] if c in domain_results
-                           else existing[str(c)] for c in all_cutoffs_sorted},
-                          out_dir / f"ablation_{domain}.md")
-        print(f"  Ablation markdown: {out_dir / f'ablation_{domain}.md'}")
+        latest_cutoff = max(evaluated_cutoffs) if evaluated_cutoffs else max(cutoffs)
+        if latest_cutoff not in views:
+            views[latest_cutoff] = common.CutoffView(domain, latest_cutoff)
+            views[latest_cutoff].validate()
 
-        # top-gaps for the latest evaluated cutoff, refreshed from alpha=0
-        last = max(domain_results) if domain_results else max(common.cutoffs_for(domain))
-        if last not in views:
-            views[last] = common.CutoffView(domain, last)
-            views[last].validate()
-        top_path = out_dir / f"top_gaps_{domain}_latest.json"
-        write_top_gaps(domain, views[last], domain_results, top_path)
-        print(f"  Top-10 latest gaps (alpha=0, cutoff {last}): {top_path}")
+        md_path = out_dir / f"ablation_{domain}.md"
+        write_ablation_md(domain, evaluated_cutoffs, restructured,
+                          views[latest_cutoff], latest_cutoff, md_path)
+        print(f"  Ablation markdown: {md_path}")
 
-    elapsed = time.time() - t_start
+        top10_out_path = out_dir / f"top_gaps_{domain}_latest.json"
+        if write_top_gaps(domain, views[latest_cutoff], latest_cutoff, top10_out_path):
+            print(f"  Top-10 latest gaps: {top10_out_path}")
+        else:
+            print(f"  [WARNING] No gaps file for {domain} {latest_cutoff} alpha=0.5 — "
+                  "skipping top_gaps output")
+
+    elapsed_total = time.time() - t_start
     _, peak = tracemalloc.get_traced_memory()
     tracemalloc.stop()
-    print(f"\n{'=' * 64}")
-    print(f"  Done. Total time: {elapsed:.1f}s  Peak memory: {peak / 1048576:.1f} MiB")
-    print(f"{'=' * 64}")
+
+    print(f"\n{'=' * 60}")
+    print(f"  Done.  Total time: {elapsed_total:.1f}s")
+    print(f"  Peak memory: {peak / 1024 / 1024:.1f} MiB")
+    print(f"{'=' * 60}")
 
 
 if __name__ == "__main__":

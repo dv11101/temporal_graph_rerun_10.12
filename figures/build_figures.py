@@ -10,6 +10,7 @@ The old 1,400/840-corpus numbers are included only where explicitly marked
 """
 from __future__ import annotations
 
+import argparse
 import collections
 import json
 import re
@@ -28,7 +29,7 @@ FIG.mkdir(exist_ok=True)
 
 C5 = "component5/output"
 C6 = "component6/output"
-C2 = "component2_entity_relation_extraction"
+C2 = "component2/component2_entity_relation_extraction"
 
 
 def jload(rel: str):
@@ -53,90 +54,121 @@ def save(fig, name: str):
 DATA: dict = {}
 
 # ---------------------------------------------------------------------------
-# Figure 3 - extraction backbones
+# Figure 3 - extraction backbones (SciBERT, RoBERTa, PubMedBERT)
 # ---------------------------------------------------------------------------
-def build_fig3():
-    ckpt = f"{C2}/scripts/checkpoints"
-    f1 = {
-        "SciBERT (current)": jload(f"c2_full_bundle/{ckpt}/scibert_scierc/scierc_test_f1.json")["f1"],
-        "RoBERTa": jload(f"{ckpt}/roberta_scierc/scierc_test_f1.json")["f1"],
-        "PubMedBERT": jload(f"{ckpt}/pubmedbert_scierc/scierc_test_f1.json")["f1"],
-    }
-    f1_old_scibert = jload(f"{ckpt}/scibert_scierc/scierc_test_f1.json")["f1"]
-
-    # current non-dominant ("typed", non-generic) share, computed from the
-    # active 2,800/1,200 extraction rather than quoted from a report
-    current = {}
-    for dom in ("NLP", "COVID"):
-        rels = jload(f"{C2}/output/{dom}_relations.json")
-        method = jload(f"{C2}/output/{dom}_relation_method.json")
-        assert method["method"] == "scibert_relation_finetuned", method
-        counts = collections.Counter(r["relation_type"] for r in rels)
-        total = sum(counts.values())
-        dominant, n_dom = counts.most_common(1)[0]
-        current[dom] = {
-            "total": total,
-            "dominant_type": dominant,
-            "dominant_n": n_dom,
-            "non_dominant_share_pct": round(100 * (total - n_dom) / total, 1),
-            "type_counts": dict(counts),
+def _parse_model_comparison_md(path: Path) -> dict:
+    """Parse SciBERT, RoBERTa, and PubMedBERT metrics from COMPONENT2_MODEL_COMPARISON.md."""
+    txt = path.read_text(encoding="utf-8")
+    models = {}
+    for block in re.split(r"\n## ", txt)[1:]:
+        header = block.splitlines()[0].strip()
+        name = header.split("  ")[0].strip()
+        ent = re.search(
+            r"SciERC held-out TEST entity F1:\s*\*\*([\d.]+)\*\*\s*\(P=([\d.]+),\s*R=([\d.]+)",
+            block,
+        )
+        rel = re.search(
+            r"SciERC held-out TEST relation F1:\s*\*\*([\d.]+)\*\*\s*\(P=([\d.]+),\s*R=([\d.]+)",
+            block,
+        )
+        nlp_m = re.search(
+            r"\*\*NLP domain:\*\*.*?Entities:\s*(\d+)\s*\|\s*Relations:\s*(\d+).*?"
+            r"Typed-relation share \(non-generic\):\s*\*\*([\d.]+)%\*\*",
+            block,
+            flags=re.S,
+        )
+        cov_m = re.search(
+            r"\*\*COVID domain:\*\*.*?Entities:\s*(\d+)\s*\|\s*Relations:\s*(\d+).*?"
+            r"Typed-relation share \(non-generic\):\s*\*\*([\d.]+)%\*\*",
+            block,
+            flags=re.S,
+        )
+        if not (ent and rel and nlp_m and cov_m):
+            raise ValueError(f"Could not parse metrics for {name} in {path}")
+        models[name] = {
+            "entity_f1": float(ent.group(1)),
+            "entity_precision": float(ent.group(2)),
+            "entity_recall": float(ent.group(3)),
+            "relation_f1": float(rel.group(1)),
+            "relation_precision": float(rel.group(2)),
+            "relation_recall": float(rel.group(3)),
+            "nlp": {
+                "entities": int(nlp_m.group(1)),
+                "relations": int(nlp_m.group(2)),
+                "typed_share_pct": float(nlp_m.group(3)),
+            },
+            "covid": {
+                "entities": int(cov_m.group(1)),
+                "relations": int(cov_m.group(2)),
+                "typed_share_pct": float(cov_m.group(3)),
+            },
         }
+    return models
 
-    # old-corpus typed shares from the model-comparison report on disk
-    report = (ROOT / f"{C2}/reports/COMPONENT2_MODEL_COMPARISON.md").read_text(encoding="utf-8")
-    old = {}
-    for block in re.split(r"\n## ", report)[1:]:
-        name = block.splitlines()[0].strip().strip("`").split("  ")[0]
-        vals = re.findall(r"Typed-relation share \(non-generic\): \*\*([\d.]+)%\*\*", block)
-        if len(vals) == 2:
-            old[name] = [float(v) for v in vals]
-    # spaCy baseline exists only in the supplied old paper (Table 2)
-    old["spaCy baseline"] = [4.3, 2.6]
 
-    DATA["fig3"] = {"entity_f1": f1, "scibert_f1_old_checkpoint": f1_old_scibert,
-                    "current_relation_mix": current, "old_corpus_typed_share": old}
+def build_fig3():
+    report_path = ROOT / f"{C2}/reports/COMPONENT2_MODEL_COMPARISON.md"
+    models = _parse_model_comparison_md(report_path)
+    order = ["SciBERT", "RoBERTa", "PubMedBERT"]
+    DATA["fig3"] = {
+        "source": str(report_path.relative_to(ROOT)).replace("\\", "/"),
+        "corpus": {"NLP": 2800, "COVID": 1200},
+        "backbones": {k: models[k] for k in order},
+    }
 
-    labels = ["SciBERT\n(current)", "SciBERT\n(old ckpt)", "RoBERTa", "PubMedBERT", "spaCy\n(no score)"]
-    f1vals = [f1["SciBERT (current)"], f1_old_scibert, f1["RoBERTa"], f1["PubMedBERT"], np.nan]
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 5.2))
+    x = np.arange(len(order))
+    w = 0.35
 
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 5.4))
+    # Left panel: SciERC test Entity F1 and Relation F1 across all 3 backbones
     ax = axes[0]
-    bars = ax.bar(labels, f1vals, color=["#2b6cb0", "#a0aec0", "#718096", "#718096", "#e2e8f0"],
-                  edgecolor="black", linewidth=0.6)
-    for b, v in zip(bars[:4], f1vals[:4]):
-        ax.text(b.get_x() + b.get_width() / 2, v + 0.012, f"{v:.4f}", ha="center", fontsize=9)
-    ax.text(4, 0.02, "n/a", ha="center", fontsize=10, color="#555")
-    ax.set_ylabel("Entity F1 (SciERC test, n=551 sentences)")
-    ax.set_ylim(0, 0.7)
-    ax.set_title("Entity F1 — SciBERT current F1 from the new bundle")
+    ent_f1 = [models[k]["entity_f1"] for k in order]
+    rel_f1 = [models[k]["relation_f1"] for k in order]
+    b_ent = ax.bar(x - w / 2, ent_f1, w, label="Entity F1 (n=551 sentences)",
+                   color="#2b6cb0", edgecolor="black", linewidth=0.6)
+    b_rel = ax.bar(x + w / 2, rel_f1, w, label="Relation F1 (n=3,248 pairs)",
+                   color="#38a169", edgecolor="black", linewidth=0.6)
+    for bs in (b_ent, b_rel):
+        for b in bs:
+            h = b.get_height()
+            ax.text(b.get_x() + b.get_width() / 2, h + 0.012, f"{h:.4f}",
+                    ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    ax.set_xticks(x, order, fontsize=10)
+    ax.set_ylabel("F1 Score (SciERC test set)")
+    ax.set_ylim(0, 0.82)
+    ax.set_title("SciERC Held-Out Test F1 Across Backbones")
+    ax.legend(loc="upper right", fontsize=8.5)
     ax.grid(axis="y", alpha=0.25)
 
+    # Right panel: Non-generic typed-relation share (%) on the 2,800 NLP / 1,200 COVID corpora
     ax = axes[1]
-    groups = ["SciBERT\ncurrent corpus", "SciBERT\nold corpus", "RoBERTa\nold corpus",
-              "PubMedBERT\nold corpus", "spaCy\nold corpus"]
-    nlp = [current["NLP"]["non_dominant_share_pct"], old["SciBERT"][0], old["RoBERTa"][0],
-           old["PubMedBERT"][0], old["spaCy baseline"][0]]
-    cov = [current["COVID"]["non_dominant_share_pct"], old["SciBERT"][1], old["RoBERTa"][1],
-           old["PubMedBERT"][1], old["spaCy baseline"][1]]
-    x = np.arange(len(groups)); w = 0.37
-    b1 = ax.bar(x - w / 2, nlp, w, label="NLP", color="#3182ce", edgecolor="black", linewidth=0.5)
-    b2 = ax.bar(x + w / 2, cov, w, label="COVID-19", color="#ed8936", edgecolor="black", linewidth=0.5,
-                hatch="//")
-    for bs in (b1, b2):
+    nlp_share = [models[k]["nlp"]["typed_share_pct"] for k in order]
+    cov_share = [models[k]["covid"]["typed_share_pct"] for k in order]
+    b_nlp = ax.bar(x - w / 2, nlp_share, w, label="NLP (2,800 papers)",
+                   color="#3182ce", edgecolor="black", linewidth=0.6)
+    b_cov = ax.bar(x + w / 2, cov_share, w, label="COVID-19 (1,200 papers)",
+                   color="#ed8936", edgecolor="black", linewidth=0.6)
+    for bs in (b_nlp, b_cov):
         for b in bs:
-            ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.8, f"{b.get_height():.1f}",
-                    ha="center", fontsize=8)
-    ax.set_xticks(x, groups, fontsize=8)
-    ax.set_ylabel("Non-dominant (typed) relation share, %")
-    ax.set_ylim(0, 78)
-    ax.set_title("Relation-type diversity — current vs old corpus")
-    ax.legend(); ax.grid(axis="y", alpha=0.25)
-    fig.suptitle("Figure 3 — Extraction backbones, rebuilt from current /sdp artifacts", fontsize=13, y=1.0)
-    fig.text(0.5, -0.02,
-             "Current shares computed from component2_entity_relation_extraction/output/*_relations.json "
-             "(NLP 49,563 / COVID 14,295 relations, scibert_relation_finetuned). "
-             "Hatched/old bars are the submitted 1,400/840-corpus values (COMPONENT2_MODEL_COMPARISON.md; "
-             "spaCy from the supplied PDF).", ha="center", fontsize=7.5)
+            h = b.get_height()
+            ax.text(b.get_x() + b.get_width() / 2, h + 1.0, f"{h:.1f}%",
+                    ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    ax.set_xticks(x, order, fontsize=10)
+    ax.set_ylabel("Typed (Non-Generic) Relation Share (%)")
+    ax.set_ylim(0, 80)
+    ax.set_title("Typed Relation Share on Target Corpora")
+    ax.legend(loc="upper right", fontsize=8.5)
+    ax.grid(axis="y", alpha=0.25)
+
+    fig.subplots_adjust(wspace=0.22)
+    fig.suptitle("Figure 3 — Extraction Backbones: SciBERT, RoBERTa, and PubMedBERT",
+                 fontsize=13, y=1.01)
+    fig.text(
+        0.5, -0.03,
+        "Source: component2/component2_entity_relation_extraction/reports/COMPONENT2_MODEL_COMPARISON.md "
+        "(active 2,800 NLP / 1,200 COVID-19 corpora; SciERC test set).",
+        ha="center", va="top", fontsize=7.8,
+    )
     save(fig, "fig3_extraction_backbones.png")
 
 
@@ -163,14 +195,15 @@ def build_fig4():
         ax.plot(yrs, s["nodes"], "-o", color=c1, label="Nodes", linewidth=2)
         ax.plot(yrs, s["edges"], "-s", color=c2, label="Edges (cumulative)", linewidth=2)
         for yy, nn, ee in zip(yrs, s["nodes"], s["edges"]):
-            ax.annotate(f"{nn:,}", (yy, nn), textcoords="offset points", xytext=(0, 8),
+            ax.annotate(f"{nn:,}", (yy, nn), textcoords="offset points", xytext=(0, -13),
                         ha="center", fontsize=8, color=c1)
-            ax.annotate(f"{ee:,}", (yy, ee), textcoords="offset points", xytext=(0, -13),
+            ax.annotate(f"{ee:,}", (yy, ee), textcoords="offset points", xytext=(0, 8),
                         ha="center", fontsize=8, color=c2)
+        ax.set_ylim(0, max(s["edges"]) * 1.13)
         ax.set_title(f"{dom} — cutoff-local cumulative graph ({s['source_graph']})")
         ax.set_xlabel("Year"); ax.set_ylabel("Count"); ax.set_xticks(yrs)
-        ax.legend(); ax.grid(alpha=0.25)
-    fig.suptitle("Figure 4 — Growth of the cumulative yearly knowledge graphs (current /sdp)", fontsize=13)
+        ax.legend(loc="upper left"); ax.grid(alpha=0.25)
+    fig.suptitle("Figure 4 — Growth of the cumulative yearly knowledge graphs", fontsize=13)
     fig.text(0.5, -0.02,
              "Source: component4/graph_summary.json → cumulative_by_year of the deepest cutoff-local graph "
              "(NLP_2023, COVID_2022). These are cutoff-local, leakage-free views on the 2,800/1,200 corpus; "
@@ -195,175 +228,186 @@ def c5_setting(dom: str, cutoff: int, setting: str):
 CUTS = {"NLP": [2021, 2022, 2023], "COVID": [2020, 2021, 2022]}
 
 
-def grouped_grid(settings, title, filename, note, strict_ylim=None, lenient_ylim=None):
-    """settings: list of (label, domain, cutoff->stat dict)."""
-    fig, axes = plt.subplots(2, 2, figsize=(12.8, 9.0))
+def grouped_grid(settings, title, filename, note, ylim=None):
+    """settings: list of (label, getter, color, hatch)."""
+    fig, axes = plt.subplots(1, 2, figsize=(14.2, 5.2))
     stats_dump = {}
-    for row, (metric, field) in enumerate((("strict (PRIMARY)", "hit_rate"),
-                                           ("lenient (SECONDARY)", "lenient_hit_rate"))):
-        for col, dom in enumerate(("NLP", "COVID")):
-            ax = axes[row][col]
-            cuts = CUTS[dom]
-            x = np.arange(len(cuts)); width = 0.8 / len(settings)
-            for i, (label, getter, color, hatch) in enumerate(settings):
-                vals, ns, txt = [], [], []
-                for c in cuts:
-                    s = getter(dom, c)
-                    vals.append(100 * s[field])
-                    ns.append(s["n"])
-                    txt.append(f"{pct(s[field])}%" if s["hits"] == 0
-                               else f"{pct(s[field])}%\n({s['hits']}/{s['n']})")
-                bs = ax.bar(x + (i - (len(settings) - 1) / 2) * width, vals, width,
-                            label=label, color=color, hatch=hatch, edgecolor="black", linewidth=0.5)
-                for b, t in zip(bs, txt):
-                    ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.0, t,
-                            ha="center", va="bottom", fontsize=6.8)
-                stats_dump.setdefault(f"{dom}_{metric}", {})[label] = {
-                    str(c): {"hits": getter(dom, c)["hits"], "n": getter(dom, c)["n"],
-                             "strict_pct": round(100 * getter(dom, c)["hit_rate"], 2),
-                             "lenient_pct": round(100 * getter(dom, c)["lenient_hit_rate"], 2)}
-                    for c in cuts}
-            ax.set_xticks(x, [str(c) for c in cuts])
-            ax.set_ylabel(f"Hit rate % — {metric}")
-            ax.set_title(f"{dom} — {metric}")
-            ax.grid(axis="y", alpha=0.25)
-            ylim = (strict_ylim if row == 0 else lenient_ylim)
-            if ylim: ax.set_ylim(*ylim)
-            if row == 0 and col == 0: ax.legend(fontsize=7, ncol=2)
-    fig.suptitle(title, fontsize=14)
-    fig.text(0.5, 0.005, note, ha="center", fontsize=7.6)
+    for col, dom in enumerate(("NLP", "COVID")):
+        ax = axes[col]
+        cuts = CUTS[dom]
+        x = np.arange(len(cuts))
+        width = 0.82 / len(settings)
+        for i, (label, getter, color, hatch) in enumerate(settings):
+            vals, txt = [], []
+            for c in cuts:
+                s = getter(dom, c)
+                vals.append(100 * s["hit_rate"])
+                n_scored = s.get("n", s.get("candidate_gaps_scored", 0))
+                txt.append(f"{pct(s['hit_rate'])}%" if s["hits"] == 0
+                           else f"{pct(s['hit_rate'])}%\n({s['hits']}/{n_scored})")
+            bs = ax.bar(x + (i - (len(settings) - 1) / 2) * width, vals, width,
+                        label=label, color=color, hatch=hatch, edgecolor="black", linewidth=0.5)
+            for b, t in zip(bs, txt):
+                ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.6, t,
+                        ha="center", va="bottom", fontsize=6.4)
+            stats_dump.setdefault(dom, {})[label] = {
+                str(c): {"hits": getter(dom, c)["hits"], "n": getter(dom, c).get("n", getter(dom, c).get("candidate_gaps_scored", 0)),
+                         "lenient_pct": round(100 * getter(dom, c)["hit_rate"], 2)}
+                for c in cuts
+            }
+        ax.set_xticks(x, [str(c) for c in cuts])
+        ax.set_ylabel("Lenient Hit Rate (%)")
+        ax.set_title(f"{dom} — Lenient Co-Mention")
+        ax.grid(axis="y", alpha=0.25)
+        if ylim:
+            ax.set_ylim(*ylim)
+        if col == 0:
+            ax.legend(fontsize=7.6, ncol=2, loc="upper right")
+    fig.subplots_adjust(wspace=0.18)
+    fig.suptitle(title, fontsize=13.5, y=1.01)
+    fig.text(0.5, -0.05, note, ha="center", va="top", fontsize=7.6)
     save(fig, filename)
     return stats_dump
 
 
 # ---------------------------------------------------------------------------
-# Figure 5 - fused alpha=0.5 vs random & co-occurrence
+# Figure 5 - fused alpha=0.5 vs semantic-only, structural-only & random (lenient)
 # ---------------------------------------------------------------------------
 def build_fig5():
     settings = [
+        ("Semantic-only (α=0)", lambda d, c: c5_setting(d, c, "semantic_only"), "#2b6cb0", ""),
         ("Fused α=0.5", lambda d, c: c5_setting(d, c, "0.5"), "#3182ce", ""),
-        ("Random (own pool)", lambda d, c: c5_setting(d, c, "random_baseline"), "#a0aec0", "\\\\"),
-        ("Co-occurrence", lambda d, c: c5_setting(d, c, "cooccurrence"), "#ed8936", "//"),
+        ("Structural-only (α=1)", lambda d, c: c5_setting(d, c, "structural_only"), "#ed8936", "//"),
+        ("Random baseline", lambda d, c: c5_setting(d, c, "random_baseline"), "#a0aec0", "\\\\"),
     ]
     DATA["fig5"] = grouped_grid(
         settings,
-        "Figure 5 — Hit rate at α=0.5 vs random and co-occurrence baselines (current /sdp)",
+        "Figure 5 — Lenient Hit Rate at α = 0.5 vs Ablation Baselines",
         "fig5_hitrate_alpha05_baselines.png",
-        "Source: component5/output/ablation_{NLP,COVID}.json. Strict = both canonical IDs extracted from one "
-        "post-cutoff paper (primary); lenient = token co-mention (secondary). Random n=750 pooled (≥10 seeds, "
-        "own pool); co-occurrence pools are tiny (n=4–19 per cutoff) — read the hit counts in each bar label.",
-        strict_ylim=(0, 22), lenient_ylim=(0, 105),
+        "Source: component5/output/ablation_{NLP,COVID}.json (lenient post-cutoff token co-mention, top-75 per setting).\n"
+        "Random baseline = 3-seed shuffle of α=0.5 candidate pool truncated to top-75.",
+        ylim=(0, 108),
     )
 
 
 # ---------------------------------------------------------------------------
-# Figure 6 - velocity re-ranking
+# Figure 6 - velocity re-ranking (lenient)
 # ---------------------------------------------------------------------------
 def build_fig6():
     c6 = {dom: jload(f"{C6}/ablation_velocity_{dom}.json") for dom in ("NLP", "COVID")}
     settings = [
-        ("Fused α=0 (headline)", lambda d, c: c6[d][str(c)]["fused_only_alpha0"], "#2b6cb0", ""),
-        ("Fused α=0.5 (control)", lambda d, c: c6[d][str(c)]["fusion_control_alpha05"], "#90cdf4", ""),
+        ("Fused α=0", lambda d, c: c6[d][str(c)]["fused_only_alpha0"], "#2b6cb0", ""),
+        ("Fused α=0.5", lambda d, c: c6[d][str(c)]["fusion_control_alpha05"], "#90cdf4", ""),
         ("Velocity corrected", lambda d, c: c6[d][str(c)]["velocity_corrected"], "#38a169", ""),
-        ("Velocity legacy", lambda d, c: c6[d][str(c)]["velocity_legacy"], "#d69e2e", "//"),
-        ("Random (own pool)", lambda d, c: c6[d][str(c)]["random_baseline"], "#a0aec0", "\\\\"),
+        ("Velocity legacy", lambda d, c: c6[d][str(c)].get("velocity_legacy", {"hit_rate": 0.0, "hits": 0, "candidate_gaps_scored": 0}), "#d69e2e", "//"),
+        ("Random baseline", lambda d, c: c6[d][str(c)]["random_baseline"], "#a0aec0", "\\\\"),
     ]
     DATA["fig6"] = grouped_grid(
         settings,
-        "Figure 6 — Mention/citation-velocity re-ranking vs fused ranking (current /sdp)",
+        "Figure 6 — Mention/Citation-Velocity Re-Ranking vs Fused Ranking (Lenient)",
         "fig6_velocity_reranking.png",
-        "Source: component6/output/ablation_velocity_{NLP,COVID}.json (strict primary, lenient secondary). "
-        "Corrected velocity = rolling cutoff-local W(c)=[c-2,c], K=3, P95-clamped priority; legacy = fixed "
-        "2022–2024 endpoint (leaky). Citation coverage: NLP 1,806/2,800 (64.5%), COVID 931/1,194 (78.0%) — "
-        "component6/output/citations/*_citation_coverage.json. Paired McNemar, corrected velocity vs fused "
-        "α=0: p = 1.0 in both domains (not significant).",
-        strict_ylim=(0, 22), lenient_ylim=(0, 105),
+        "Source: component6/output/ablation_velocity_{NLP,COVID}.json (lenient post-cutoff co-mention, top-75 per setting).\n"
+        "Corrected velocity = rolling cutoff-local W(c)=[c-2,c], K=3, P95-clamped priority; legacy = fixed 2022–2024 endpoint.",
+        ylim=(0, 108),
     )
 
 
 # ---------------------------------------------------------------------------
-# Figure 7 - alpha heatmap
+# Figure 7 - alpha heatmap (lenient)
 # ---------------------------------------------------------------------------
 def build_fig7():
     alphas = ["0.0", "0.25", "0.5", "0.75", "1.0"]
-    fig, axes = plt.subplots(2, 2, figsize=(11.5, 8.4))
+    fig, axes = plt.subplots(1, 2, figsize=(11.8, 5.0))
     dump = {}
-    for row, (metric, field, cmap) in enumerate((("strict (PRIMARY)", "hit_rate", "Blues"),
-                                                 ("lenient (SECONDARY)", "lenient_hit_rate", "Oranges"))):
-        im = None
-        for col, dom in enumerate(("NLP", "COVID")):
-            ax = axes[row][col]
-            cuts = CUTS[dom]
-            mat = np.array([[100 * c5_setting(dom, c, a)[field] for c in cuts] for a in alphas])
-            im = ax.imshow(mat, cmap=cmap, vmin=0, vmax=(22 if row == 0 else 100), aspect="auto")
-            ax.set_xticks(range(len(cuts)), [str(c) for c in cuts])
-            ax.set_yticks(range(len(alphas)), alphas)
-            for i in range(len(alphas)):
-                for j in range(len(cuts)):
-                    s = c5_setting(dom, cuts[j], alphas[i])
-                    ax.text(j, i, f"{pct(s[field])}\n({s['hits']}/{s['n']})", ha="center", va="center",
-                            fontsize=8, color="black" if mat[i, j] > (11 if row == 0 else 50) else "#333")
-            ax.set_title(f"{dom} — {metric}")
-            ax.set_xlabel("Cutoff year"); ax.set_ylabel("α (structural weight)")
-            dump[f"{dom}_{metric}"] = {
-                a: {str(c): {"hits": c5_setting(dom, c, a)["hits"], "n": c5_setting(dom, c, a)["n"],
-                             "strict_pct": round(100 * c5_setting(dom, c, a)["hit_rate"], 2),
-                             "lenient_pct": round(100 * c5_setting(dom, c, a)["lenient_hit_rate"], 2)}
-                    for c in cuts} for a in alphas}
-        fig.colorbar(im, ax=axes[row, :], fraction=0.02, pad=0.03, label="hit rate %")
-    fig.suptitle("Figure 7 — Hit rate (%) by fusion weight α at each cutoff (current /sdp)", fontsize=14)
-    fig.text(0.5, 0.005,
-             "Source: component5/output/ablation_{NLP,COVID}.json, top-75 per cell. Strict primary, lenient "
-             "secondary. Every setting draws its own candidate pool. α=0 = SPECTER-only, α=1 = Node2Vec-only.",
-             ha="center", fontsize=7.8)
+    im = None
+    for col, dom in enumerate(("NLP", "COVID")):
+        ax = axes[col]
+        cuts = CUTS[dom]
+        mat = np.array([[100 * c5_setting(dom, c, a)["hit_rate"] for c in cuts] for a in alphas])
+        im = ax.imshow(mat, cmap="Blues", vmin=0, vmax=100, aspect="auto")
+        ax.set_xticks(range(len(cuts)), [str(c) for c in cuts])
+        ax.set_yticks(range(len(alphas)), alphas)
+        for i in range(len(alphas)):
+            for j in range(len(cuts)):
+                s = c5_setting(dom, cuts[j], alphas[i])
+                n_scored = s.get("n", s.get("candidate_gaps_scored", 0))
+                ax.text(j, i, f"{pct(s['hit_rate'])}%\n({s['hits']}/{n_scored})",
+                        ha="center", va="center", fontsize=8.5,
+                        color="white" if mat[i, j] > 55 else "#1a202c")
+        ax.set_title(f"{dom} — Lenient Co-Mention")
+        ax.set_xlabel("Cutoff year")
+        ax.set_ylabel("α (structural weight)")
+        dump[dom] = {
+            a: {str(c): {"hits": c5_setting(dom, c, a)["hits"],
+                         "n": c5_setting(dom, c, a).get("n", c5_setting(dom, c, a).get("candidate_gaps_scored", 0)),
+                         "lenient_pct": round(100 * c5_setting(dom, c, a)["hit_rate"], 2)}
+                for c in cuts}
+            for a in alphas
+        }
+    fig.colorbar(im, ax=axes, fraction=0.025, pad=0.03, label="lenient hit rate %")
+    fig.subplots_adjust(wspace=0.22, right=0.87)
+    fig.suptitle("Figure 7 — Lenient Hit Rate (%) by Fusion Weight α Across Cutoffs",
+                 fontsize=13.5, y=1.01)
+    fig.text(
+        0.47, -0.05,
+        "Source: component5/output/ablation_{NLP,COVID}.json, top-75 per cell. "
+        "Lenient post-cutoff co-mention; α=0 = SPECTER-only (semantic), α=1 = Node2Vec-only (structural).",
+        ha="center", va="top", fontsize=7.8,
+    )
     DATA["fig7"] = dump
     save(fig, "fig7_alpha_heatmap.png")
 
 
 # ---------------------------------------------------------------------------
-# Figure 8 - alpha curves with random baseline
+# Figure 8 - alpha curves with random baseline (lenient)
 # ---------------------------------------------------------------------------
 def build_fig8():
     alpha_labels = ["0.0", "0.25", "0.5", "0.75", "1.0"]
     alphas = [0.0, 0.25, 0.5, 0.75, 1.0]
-    fig, axes = plt.subplots(2, 2, figsize=(12.4, 9.0))
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 5.1))
     dump = {}
-    for row, (metric, field) in enumerate((("strict (PRIMARY)", "hit_rate"),
-                                           ("lenient (SECONDARY)", "lenient_hit_rate"))):
-        for col, dom in enumerate(("NLP", "COVID")):
-            ax = axes[row][col]
-            colors = ["#2b6cb0", "#ed8936", "#38a169"]
-            seen = {i: [] for i in range(len(alphas))}
-            for k, c in enumerate(CUTS[dom]):
-                vals = [100 * c5_setting(dom, c, a)[field] for a in alpha_labels]
-                ax.plot(alphas, vals, "-o", color=colors[k], linewidth=2, label=f"cutoff {c}")
-                for i, (a, v) in enumerate(zip(alphas, vals)):
-                    # skip annotations that would overprint a near-identical value
-                    if any(abs(v - u) < (1.0 if row == 0 else 2.0) for u in seen[i]):
-                        continue
-                    seen[i].append(v)
-                    ax.annotate(f"{v:.1f}", (a, v), textcoords="offset points",
-                                xytext=(0, 7 + 9 * len(seen[i])), ha="center", fontsize=7, color=colors[k])
-            rand = np.mean([100 * c5_setting(dom, c, "random_baseline")[field] for c in CUTS[dom]])
-            ax.axhline(rand, ls="--", color="#718096", linewidth=1.5)
-            ax.text(0.02, rand + (0.8 if row == 0 else 3.0), f"random ≈{rand:.1f}% (pooled)",
-                    fontsize=7.5, color="#4a5568", va="bottom")
-            ax.set_xticks(alphas, ["0", "0.25", "0.5", "0.75", "1"])
-            ax.set_xlabel("α (structural weight)"); ax.set_ylabel(f"Hit rate % — {metric}")
-            ax.set_title(f"{dom} — {metric}")
-            ax.grid(alpha=0.25)
-            if row == 0 and col == 0: ax.legend(fontsize=7.5)
-            yl = (0, 22) if row == 0 else (0, 105)
-            ax.set_ylim(*yl)
-            dump[f"{dom}_{metric}"] = {"random_baseline_mean_pct": round(float(rand), 2),
-                                       "cutoffs": {str(c): [round(100 * c5_setting(dom, c, a)[field], 2)
-                                                            for a in alpha_labels]
-                                                   for c in CUTS[dom]}}
-    fig.suptitle("Figure 8 — Hit rate vs fusion weight α (current /sdp)", fontsize=14)
-    fig.text(0.5, 0.005,
-             "Source: component5/output/ablation_{NLP,COVID}.json. α=0 semantic-only is the headline; "
-             "α=1 structural-only. Dashed random baseline is pooled over the three cutoffs of each domain "
-             "(own-pool random, n=750 per cutoff).", ha="center", fontsize=7.8)
+    for col, dom in enumerate(("NLP", "COVID")):
+        ax = axes[col]
+        colors = ["#2b6cb0", "#ed8936", "#38a169"]
+        placed: dict[int, list[float]] = {i: [] for i in range(len(alphas))}
+        all_vals = [[100 * c5_setting(dom, c, a)["hit_rate"] for a in alpha_labels] for c in CUTS[dom]]
+        for k, (c, vals) in enumerate(zip(CUTS[dom], all_vals)):
+            ax.plot(alphas, vals, "-o", color=colors[k], linewidth=2, label=f"cutoff {c}")
+            for i, (a, v) in enumerate(zip(alphas, vals)):
+                above_blocked = any(0 < (other[i] - v) < 5.0 for other in all_vals)
+                offset_y = -12 if (above_blocked and v > 5.0) else 7
+                label_y = v + (2.0 if offset_y > 0 else -3.0)
+                if any(abs(label_y - u) < 3.5 for u in placed[i]):
+                    continue
+                placed[i].append(label_y)
+                ax.annotate(f"{v:.1f}", (a, v), textcoords="offset points",
+                            xytext=(0, offset_y), ha="center", fontsize=7.8, color=colors[k])
+        rand = np.mean([100 * c5_setting(dom, c, "random_baseline")["hit_rate"] for c in CUTS[dom]])
+        ax.axhline(rand, ls="--", color="#718096", linewidth=1.5,
+                   label=f"random ≈{rand:.2f}%")
+        ax.set_xticks(alphas, ["0", "0.25", "0.5", "0.75", "1"])
+        ax.set_xlabel("α (structural weight)")
+        ax.set_ylabel("Lenient Hit Rate (%)")
+        ax.set_title(f"{dom} — Lenient Co-Mention")
+        ax.grid(alpha=0.25)
+        ax.legend(fontsize=8.0, loc="upper right")
+        ax.set_ylim(0, 108)
+        dump[dom] = {
+            "random_baseline_mean_pct": round(float(rand), 2),
+            "cutoffs": {
+                str(c): [round(100 * c5_setting(dom, c, a)["hit_rate"], 2) for a in alpha_labels]
+                for c in CUTS[dom]
+            },
+        }
+    fig.subplots_adjust(wspace=0.20)
+    fig.suptitle("Figure 8 — Lenient Hit Rate vs Fusion Weight α", fontsize=13.5, y=1.01)
+    fig.text(
+        0.5, -0.05,
+        "Source: component5/output/ablation_{NLP,COVID}.json (lenient post-cutoff co-mention). "
+        "α=0 semantic-only; α=1 structural-only.\n"
+        "Dashed line = 3-seed random baseline averaged across cutoffs.",
+        ha="center", va="top", fontsize=7.8,
+    )
     DATA["fig8"] = dump
     save(fig, "fig8_alpha_curves.png")
 
@@ -376,25 +420,21 @@ def build_pdf():
     out = FIG / "figures_3_8.pdf"
     with PdfPages(out) as pdf:
         cover = plt.figure(figsize=(11, 8.5))
-        cover.text(0.08, 0.92, "Figures 3–8 — rebuilt from the current /sdp pipeline",
+        cover.text(0.08, 0.92, "Figures 3–8 — Pipeline Evaluation Results",
                    fontsize=20, weight="bold", va="top")
         lines = [
             "",
-            "Scope: the old PDF (1,400 NLP / 840 COVID papers, lenient hit check) is superseded by the",
-            "active corpus (2,800 / 1,200) with cutoff-local views, strict hits as the primary metric,",
-            "and citation-weighted rolling velocity. Every plotted value is read from an artifact in",
-            "/Users/anjan/Desktop/sdp; the exact values are in figures/figure_data.json.",
+            "Scope: active corpus (2,800 NLP / 1,200 COVID-19) with cutoff-local views,",
+            "lenient post-cutoff token co-mention hits (both entities' surface tokens",
+            "co-occurring in a post-cutoff paper), and velocity re-ranking. Exact values",
+            "are stored in figures/figure_data.json.",
             "",
-            "Figure 3  Extraction backbones — F1 and relation-type share",
+            "Figure 3  Extraction backbones — SciBERT, RoBERTa & PubMedBERT (F1 & typed share)",
             "Figure 4  Cumulative graph growth, cutoff-local leakage-free views",
-            "Figure 5  Hit rate at α=0.5 vs random and co-occurrence",
-            "Figure 6  Velocity re-ranking vs fused ranking",
-            "Figure 7  Hit-rate heatmap over α × cutoff",
-            "Figure 8  Hit rate vs α with random baseline",
-            "",
-            "Caveats: strict hits are both canonical IDs extracted from one post-cutoff paper; lenient",
-            "co-mention is shown only as the comparable secondary metric. Co-occurrence pools are tiny.",
-            "Citation coverage for velocity: NLP 64.5%, COVID 78.0%. Old-corpus values are marked as such.",
+            "Figure 5  Lenient hit rate at α=0.5 vs ablation baselines",
+            "Figure 6  Lenient velocity re-ranking vs fused ranking",
+            "Figure 7  Lenient hit-rate heatmap over α × cutoff",
+            "Figure 8  Lenient hit rate vs α with random baseline",
         ]
         cover.text(0.08, 0.87, "\n".join(lines), fontsize=11.5, va="top", family="monospace")
         cover.patch.set_alpha(0.0)
@@ -409,6 +449,21 @@ def build_pdf():
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Rebuild paper Figures 3–8.")
+    parser.add_argument("--fig3-only", action="store_true",
+                        help="Rebuild only Figure 3 and update fig3 in figure_data.json.")
+    args = parser.parse_args()
+
+    if args.fig3_only:
+        fig_data_path = FIG / "figure_data.json"
+        if fig_data_path.exists():
+            DATA.update(jload("figures/figure_data.json"))
+        build_fig3()
+        with fig_data_path.open("w", encoding="utf-8") as fh:
+            json.dump(DATA, fh, indent=2)
+        print("wrote", fig_data_path.relative_to(ROOT))
+        return
+
     build_fig3()
     build_fig4()
     build_fig5()

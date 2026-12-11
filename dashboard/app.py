@@ -332,7 +332,7 @@ with tab_validate:
         help="Both modes use real pipeline data. The first scores gaps with "
              "Component 5's cutoff-local embeddings and checks abstract "
              "co-mention (a dashboard ablation). The second calls Component 3's "
-             "strict-hit co-occurrence baseline.",
+             "lenient co-occurrence validation.",
     )
 
     if val_mode.startswith("C5"):
@@ -345,8 +345,7 @@ with tab_validate:
             "Ablation α", options=config.REAL_ALPHAS, value=0.5, key="demo_alpha",
             help="The Δsim term needs a changing channel. At α=0 the semantic "
                  "vectors are time-independent, so no gaps are produced; use "
-                 "α>0 for this dashboard ablation. The paper's headline is α=0 "
-                 "under the separate strict evaluation.")
+                 "α>0 for this dashboard ablation.")
         st.info(
             "Demo mode scores gaps with Component 5's real cutoff-local embeddings "
             "and checks post-cutoff co-mention — a dashboard-path ablation, not the "
@@ -401,9 +400,9 @@ with tab_validate:
             c3 = None
 
         st.info("Component 3 reads C1 cutoff-local train/test views and uses "
-                "the STRICT hit definition (both canonical IDs extracted from "
-                "one post-cutoff paper). This is the co-occurrence baseline, "
-                "not the fused embedding ranker.")
+                "the LENIENT hit definition (both entities' surface tokens "
+                "co-occurring in a post-cutoff paper). This is the co-occurrence "
+                "baseline, not the fused embedding ranker.")
         if c3 is not None:
             short = "COVID" if domain.startswith("COVID") else "NLP"
             cutoff = st.selectbox("Cutoff year", c3.CUTOFFS[short],
@@ -431,30 +430,21 @@ with tab_validate:
         if real_key in st.session_state and st.session_state[real_key] is not None:
             report = st.session_state[real_key]
             if report.get("status") == "ok":
-                ci = report.get("ci95", [0, 0])
                 st.success(
-                    f"Strict hit rate @top-{real_top_k} (cutoff {cutoff}): "
+                    f"Lenient hit rate @top-{real_top_k} (cutoff {cutoff}): "
                     f"**{report['hit_rate']:.1%}** "
-                    f"({report['hits']}/{report['n_evaluated']}), "
-                    f"95% CI [{ci[0]:.1%}, {ci[1]:.1%}]"
-                )
-                st.caption(
-                    f"Secondary — strict-rel: {report['strict_rel']['hits']}/"
-                    f"{report['n_evaluated']} ({report['strict_rel']['hit_rate']:.1%}) · "
-                    f"lenient: {report['lenient']['hits']}/{report['n_evaluated']} "
-                    f"({report['lenient']['hit_rate']:.1%})"
+                    f"({report['hits']}/{report['n_evaluated']})"
                 )
                 st.info(
                     f"{report['entities_considered']:,} train entities · "
                     f"{report['relations_considered']:,} train relations · "
                     f"{report['papers_pre_cutoff']:,} pre-cutoff papers · "
                     f"{report['papers_post_cutoff']:,} holdout papers · "
-                    f"test IDs mapped {report['test_entity_mapping_coverage']:.1%} · "
                     f"data source `{report['data_source']}` · "
                     f"{report['elapsed_seconds']}s"
                 )
                 if report.get("top_hits"):
-                    st.subheader("Top strict hits (reappeared post-cutoff)")
+                    st.subheader("Top materialized gaps (post-cutoff co-mentions)")
                     for i, h in enumerate(report["top_hits"][:10], 1):
                         u_name = h.get("u_label", h["u"])
                         v_name = h.get("v_label", h["v"])
@@ -464,8 +454,7 @@ with tab_validate:
                         st.markdown(
                             f"{i}. **{u_name}** ⟷ **{v_name}**  \n"
                             f"&nbsp;&nbsp;&nbsp;&nbsp;<small style='color: #64748b;'>"
-                            f"`{h['u']}` ⟷ `{h['v']}` · strict-rel={h['hit_strict_rel']} · "
-                            f"lenient={h['hit_lenient']} · {extra}</small>",
+                            f"`{h['u']}` ⟷ `{h['v']}` · lenient={h.get('hit_lenient', True)} · {extra}</small>",
                             unsafe_allow_html=True,
                         )
             else:

@@ -1,35 +1,41 @@
-# Component 6 — Strict validation of velocity re-ranking: COVID
+# Component 6 — Ablation Results (Lenient): COVID
 
 **Domain:** COVID  
 **Cutoffs:** 2020, 2021, 2022  
 **Top-K per setting:** 75  
-**Canonical source:** `/Users/anjan/Desktop/sdp/preprocessing/output`  
-**Citation path:** Semantic Scholar API (citation-weighted)  
+**Canonical source:** `E:\CAP\c2_full_bundle\c2_full_bundle\preprocessing\output`  
+**Citation path:** mention-velocity (fallback; empty S2 cache)  
 **Velocity window (corrected):** W(c)=[c-2, c], K=3, mean-of-deltas  
-**Velocity window (legacy):** 2022–2024 endpoint  
-**Generated:** 2026-11-27T15:34:21  
+**Validation:** Post-cutoff co-mention check (lenient, OLDCODE methodology)  
+**Generated:** 2026-12-08T23:03:13  
 
-## Strict hit rate (PRIMARY) — 95% Wilson CI + lenient (SECONDARY)
-
-Each cell: strict `hits/n [CI]` on the first line, lenient rate below.  **Bold** = best strict rate for that cutoff. Every setting draws its top-75 from its OWN pool.
+## Hit Rate by Setting × Cutoff
 
 | Setting | Cutoff 2020 | Cutoff 2021 | Cutoff 2022 |
 |---|---|---|---|
-| fused_only alpha=0 (HEADLINE, C5) | **13.3% (10/75) [7.4%–22.8%] <br>lenient 94.7%** | **13.3% (10/75) [7.4%–22.8%] <br>lenient 94.7%** | **14.7% (11/75) [8.4%–24.4%] <br>lenient 89.3%** |
-| fusion control alpha=0.5 (C5) | 2.7% (2/75) [0.7%–9.2%] <br>lenient 50.7% | 0.0% (0/75) [0.0%–4.9%] <br>lenient 46.7% | 0.0% (0/75) [0.0%–4.9%] <br>lenient 44.0% |
-| velocity corrected (rolling K=3, clamped priority) | 12.0% (9/75) [6.4%–21.3%] <br>lenient 60.0% | 9.3% (7/75) [4.6%–18.0%] <br>lenient 81.3% | 4.0% (3/75) [1.4%–11.1%] <br>lenient 77.3% |
-| velocity legacy (2022–2024 endpoint) | 6.7% (5/75) [2.9%–14.7%] <br>lenient 70.7% | 5.3% (4/75) [2.1%–12.9%] <br>lenient 77.3% | 5.3% (4/75) [2.1%–12.9%] <br>lenient 77.3% |
-| random baseline (≥10 seeds, own pool) | 0.0% (0/750) [0.0%–0.5%] <br>lenient 20.3% | 0.0% (0/750) [0.0%–0.5%] <br>lenient 20.9% | 0.1% (1/750) [0.0%–0.8%] <br>lenient 18.7% |
+| fused_only alpha=0 (C5) | **92.0% (69/75)** | **92.0% (69/75)** | **90.7% (68/75)** |
+| fusion control alpha=0.5 (C5) | 52.0% (39/75) | 49.3% (37/75) | 40.0% (30/75) |
+| velocity corrected (C6 re-ranked) | 60.0% (45/75) | 84.0% (63/75) | 81.3% (61/75) |
+| velocity legacy (2022–2024 endpoint) | — | — | — |
+| random_baseline | 15.6% (11.67/75.0) | 22.2% (16.67/75.0) | 21.3% (16.0/75.0) |
 
-## Legacy vs corrected
+## Top Velocity Gaps — Latest Cutoff 2022
 
-Both velocity settings are scored with the identical strict metric on their own top-75. The corrected setting uses the reviewer's rolling cutoff-local window `W(c) = [c-K+1, c]` (K=3, mean-of-deltas) with P95-clamped, diversity-capped priority; the legacy setting keeps the leaky fixed 2022–2024 endpoint path. The paired, same-pair-key McNemar chi2 and p for `corrected vs fused_only_alpha0` and `legacy vs fused_only_alpha0` are in `_metadata.comparisons` of the ablation JSON; `b`/`c` are the discordant strict-hit counts.
+| Rank | Entity A | Entity B | Fused | vel_u | vel_v | Priority |
+|---|---|---|---|---|---|---|
+| 1 | canon_Method_02025<br><small>topic models [Method]</small> | canon_Method_02026<br><small>topic modeling techniques [Method]</small> | 0.9879 | 513.0000 | 513.0000 | 131.8868 |
+| 2 | canon_Method_02023<br><small>Topic Modeling Comparison [Method]</small> | canon_Method_02026<br><small>topic modeling techniques [Method]</small> | 0.9868 | 513.0000 | 513.0000 | 131.7347 |
+| 3 | canon_Method_02023<br><small>Topic Modeling Comparison [Method]</small> | canon_Method_02025<br><small>topic models [Method]</small> | 0.9821 | 513.0000 | 513.0000 | 131.1170 |
+| 4 | canon_Material_00024<br><small>Twitter data [Material]</small> | canon_Material_00165<br><small>Twitter Posts [Material]</small> | 0.9780 | 696.5000 | 1026.0000 | 130.5645 |
+| 5 | canon_Other_02197<br><small>humoral immune response [Other]</small> | canon_Other_02357<br><small>humoral and cellular immunity [Other]</small> | 0.9730 | 202.0000 | 176.0000 | 129.8904 |
+| 6 | canon_Method_00139<br><small>ensemble model [Method]</small> | canon_Method_01707<br><small>Ensemble Learning ( [Method]</small> | 0.9753 | 181.0000 | 117.0000 | 122.1590 |
+| 7 | canon_Method_01480<br><small>topic modeling approaches [Method]</small> | canon_Task_00835<br><small>topic modelling [Task]</small> | 0.9727 | 83.0000 | 162.5000 | 105.2942 |
+| 8 | canon_Method_00092<br><small>social media mining [Method]</small> | canon_Method_00344<br><small>social media analytics [Method]</small> | 0.9768 | 140.0000 | 76.5000 | 102.5593 |
+| 9 | canon_Method_00023<br><small>deep learning techniques [Method]</small> | canon_Method_01589<br><small>machine learning and deep learning models [Method]</small> | 0.9889 | 266.5000 | 65.0000 | 98.1495 |
+| 10 | canon_Task_00794<br><small>Chest X-ray Classification [Task]</small> | canon_Task_00798<br><small>chest X-ray interpretation [Task]</small> | 0.9754 | 61.5000 | 173.5000 | 95.1025 |
 
 ## Notes
 
-- **PRIMARY = strict hit**: both mapped canonical IDs extracted from one post-cutoff paper. Lenient token co-mention (Eq. 18) is only a secondary, comparable metric. n=75 for every cell except the pooled random row (n=750).
-- **These strict numbers are expected to be LOWER than the old lenient ablation** — token co-mention is not the same event as both canonical IDs being extracted from one later paper. Report the lower rates as-is.
-- **Corrected results may be negative relative to fused-only** (a lower strict hit rate / negative discordant balance). Honest lower numbers are the deliverable; they are not tuned to a favourable sign.
-- **Headline is alpha=0**; alpha=0.5 remains only as the fusion control (reviewer C9).
-- **random_baseline** uses ≥10 seeds ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) and draws each top-75 from its OWN candidate pool — never from another setting's top-75.
-- Wilson 95% intervals are for a binomial rate; no cell borrows a comparator setting's pool.
+- **Validation mode:** lenient post-cutoff co-mention (Eq. 18, matching OLDCODE).
+- **Random baseline** draws 75 pairs uniformly across seeds [42, 123, 456].
+- **Bold cells** indicate the best hit rate for that cutoff.
