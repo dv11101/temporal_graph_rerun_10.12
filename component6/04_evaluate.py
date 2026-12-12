@@ -43,9 +43,10 @@ for _p in (str(PROJECT_ROOT), str(HERE)):
 
 import component5.common as c5  # noqa: E402
 from component6 import common as c  # noqa: E402
+from evaluation.validation_common import mcnemar, wilson_ci  # noqa: E402
 
 TOP_K_EVAL = c.TOP_K_EVAL  # 75
-RANDOM_SEEDS = [42, 123, 456]
+RANDOM_SEEDS = list(c.RANDOM_SEEDS)  # [1..10] -> 750 draws per cutoff
 DEGENERATE_WARN_PAIRS = 10
 
 SETTINGS = (
@@ -155,25 +156,50 @@ def evaluate_gaps(gap_list: list[dict], ent_surfaces: dict[str, set[str]],
 
     scored = len(hits) + len(misses)
     hit_rate = len(hits) / scored if scored > 0 else 0.0
+    ci_lo, ci_hi = wilson_ci(len(hits), scored)
     return {
         "n": scored,
         "hits": len(hits),
         "misses": len(misses),
         "candidate_gaps_scored": scored,
         "hit_rate": round(hit_rate, 4),
+        "ci95": [round(ci_lo, 4), round(ci_hi, 4)],
         "top_hits": hits[:TOP_K_EVAL],
         "top_misses": misses[:TOP_K_EVAL],
+    }
+
+
+def _paired_mcnemar(res_a: dict[str, Any], res_b: dict[str, Any]) -> dict[str, Any]:
+    def _hit_map(res: dict[str, Any]) -> dict[str, bool]:
+        out: dict[str, bool] = {}
+        for row in res.get("top_hits", []):
+            out[c.pair_key(row["entity_a"], row["entity_b"])] = True
+        for row in res.get("top_misses", []):
+            out[c.pair_key(row["entity_a"], row["entity_b"])] = False
+        return out
+
+    ma, mb = _hit_map(res_a), _hit_map(res_b)
+    shared = sorted(set(ma) & set(mb))
+    b = sum(1 for k in shared if ma[k] and not mb[k])
+    c_cnt = sum(1 for k in shared if not ma[k] and mb[k])
+    chi2, pval = mcnemar(b, c_cnt)
+    return {
+        "n_shared": len(shared),
+        "b": b,
+        "c": c_cnt,
+        "chi2": round(chi2, 4),
+        "p_value": round(pval, 6),
     }
 
 
 def evaluate_random_baseline(gap_list: list[dict], ent_surfaces: dict[str, set[str]],
                              paper_idx: dict[str, set[str]],
                              seeds: list[int] = RANDOM_SEEDS) -> dict[str, Any]:
-    """Random draw of TOP_K_EVAL from candidate pool, mean hit_rate over seeds."""
+    """Random draw of TOP_K_EVAL from candidate pool, pooled over seeds."""
     if len(gap_list) < 2:
         return {
             "n": 0, "hits": 0, "misses": 0, "candidate_gaps_scored": 0,
-            "hit_rate": 0.0, "top_hits": [],
+            "hit_rate": 0.0, "ci95": [0.0, 0.0], "top_hits": [],
             "note": "fewer than 2 gaps for random baseline",
         }
 
@@ -187,20 +213,22 @@ def evaluate_random_baseline(gap_list: list[dict], ent_surfaces: dict[str, set[s
         )
 
     hit_rates = [r["hit_rate"] for r in per_seed_results]
-    mean_hr = sum(hit_rates) / len(hit_rates) if hit_rates else 0.0
-    mean_hits = sum(r["hits"] for r in per_seed_results) / len(per_seed_results)
-    mean_scored = sum(r["candidate_gaps_scored"] for r in per_seed_results) / len(per_seed_results)
+    total_hits = sum(int(r["hits"]) for r in per_seed_results)
+    total_scored = sum(int(r["candidate_gaps_scored"]) for r in per_seed_results)
+    pooled_hr = total_hits / total_scored if total_scored else 0.0
+    ci_lo, ci_hi = wilson_ci(total_hits, total_scored)
 
     return {
-        "n": round(mean_scored, 2),
-        "hits": round(mean_hits, 2),
-        "misses": round(mean_scored - mean_hits, 2),
-        "candidate_gaps_scored": round(mean_scored, 2),
-        "hit_rate": round(mean_hr, 4),
+        "n": total_scored,
+        "hits": total_hits,
+        "misses": total_scored - total_hits,
+        "candidate_gaps_scored": total_scored,
+        "hit_rate": round(pooled_hr, 4),
+        "ci95": [round(ci_lo, 4), round(ci_hi, 4)],
         "per_seed_hit_rates": hit_rates,
         "top_hits": per_seed_results[0]["top_hits"] if per_seed_results else [],
-        "seeds": seeds,
-        "note": f"mean over {len(seeds)} random draws of {TOP_K_EVAL} from candidate pool",
+        "seeds": list(seeds),
+        "note": f"pooled over {len(seeds)} random draws of {TOP_K_EVAL} from candidate pool",
     }
 
 
@@ -302,10 +330,14 @@ def evaluate_domain_cutoff(domain: str, cutoff: int, view: Any) -> dict[str, dic
         rand["pool"] = str(pool_path)
         results["random_baseline"] = rand
         print(f"    random_baseline: hit_rate={rand['hit_rate']:.2%} "
-              f"(mean {rand['hits']}/{rand['candidate_gaps_scored']} per seed) "
-              f"seeds={rand['seeds']}")
+              f"({rand['hits']}/{rand['candidate_gaps_scored']}) "
+              f"CI95={rand['ci95']} seeds={len(rand['seeds'])}")
     else:
         results["random_baseline"] = _empty_result("random_baseline", pool_path)
+
+    results["mcnemar_vel_vs_fused0"] = _paired_mcnemar(
+        results["velocity_corrected"], results["fused_only_alpha0"]
+    )
 
     print(f"    cutoff {cutoff} done in {time.time() - t0:.1f}s")
     return results

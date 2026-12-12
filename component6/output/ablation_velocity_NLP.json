@@ -6,6 +6,10 @@
       "misses": 7,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.9067,
+      "ci95": [
+        0.8197,
+        0.9541
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Method_03984",
@@ -921,6 +925,10 @@
       "misses": 15,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.8,
+      "ci95": [
+        0.6959,
+        0.8749
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Method_02379",
@@ -1825,7 +1833,7 @@
           "year": 2021
         }
       ],
-      "elapsed_seconds": 0.01,
+      "elapsed_seconds": 0.02,
       "setting": "fusion_control_alpha05",
       "alpha": 0.5,
       "pool": "E:\\CAP\\Temporal-graph\\component5\\output\\gaps\\NLP_2021_alpha0.5.json"
@@ -1836,6 +1844,10 @@
       "misses": 9,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.88,
+      "ci95": [
+        0.7874,
+        0.9356
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Method_00538",
@@ -2983,347 +2995,392 @@
       "note": "no gaps available"
     },
     "random_baseline": {
-      "n": 75.0,
-      "hits": 34.0,
-      "misses": 41.0,
-      "candidate_gaps_scored": 75.0,
-      "hit_rate": 0.4534,
+      "n": 750,
+      "hits": 343,
+      "misses": 407,
+      "candidate_gaps_scored": 750,
+      "hit_rate": 0.4573,
+      "ci95": [
+        0.422,
+        0.4931
+      ],
       "per_seed_hit_rates": [
+        0.4533,
+        0.48,
+        0.48,
         0.4267,
         0.4267,
-        0.5067
+        0.44,
+        0.5067,
+        0.4533,
+        0.4933,
+        0.4133
       ],
       "top_hits": [
         {
-          "entity_a": "canon_Method_03266",
-          "entity_b": "canon_Task_00435",
+          "entity_a": "canon_Method_00710",
+          "entity_b": "canon_Method_04439",
           "materialized_post_cutoff": true,
-          "surface_form_a": "costly sequence labeling module",
-          "surface_form_b": "sequence prediction",
-          "structural_score": 0.945604,
-          "semantic_score": 0.906451,
-          "fused_score": 0.926028
+          "surface_form_a": "self-learning algorithm",
+          "surface_form_b": "fine-tuning method",
+          "structural_score": 0.916194,
+          "semantic_score": 0.919201,
+          "fused_score": 0.917698
         },
         {
-          "entity_a": "canon_Material_01671",
-          "entity_b": "canon_Method_04219",
+          "entity_a": "canon_Method_04582",
+          "entity_b": "canon_Other_03061",
           "materialized_post_cutoff": true,
-          "surface_form_a": "labeled and pseudo-labeled texts",
-          "surface_form_b": "semi-supervised approach",
-          "structural_score": 0.927813,
-          "semantic_score": 0.91172,
-          "fused_score": 0.919766
+          "surface_form_a": "randomized inference",
+          "surface_form_b": "probabilistic structures",
+          "structural_score": 0.978101,
+          "semantic_score": 0.877657,
+          "fused_score": 0.927879
         },
         {
-          "entity_a": "canon_Task_01189",
-          "entity_b": "canon_Task_02575",
+          "entity_a": "canon_Method_05325",
+          "entity_b": "canon_Task_02519",
           "materialized_post_cutoff": true,
-          "surface_form_a": "cross-sentence inference problems",
-          "surface_form_b": "sentence-level training",
-          "structural_score": 0.933795,
-          "semantic_score": 0.943387,
-          "fused_score": 0.938591
+          "surface_form_a": "context-aware named entity recognition model (",
+          "surface_form_b": "end-to-end entity linking (",
+          "structural_score": 0.952826,
+          "semantic_score": 0.884906,
+          "fused_score": 0.918866
         },
         {
-          "entity_a": "canon_Method_02969",
-          "entity_b": "canon_Method_03992",
+          "entity_a": "canon_Method_03738",
+          "entity_b": "canon_Method_04025",
           "materialized_post_cutoff": true,
-          "surface_form_a": "deep system",
-          "surface_form_b": "neural corrector model",
-          "structural_score": 0.94188,
-          "semantic_score": 0.916066,
-          "fused_score": 0.928973
+          "surface_form_a": "convolutional, recurrent, and self-attention networks",
+          "surface_form_b": "Co-attention Self-attention networks",
+          "structural_score": 0.896894,
+          "semantic_score": 0.947614,
+          "fused_score": 0.922254
         },
         {
-          "entity_a": "canon_Method_02162",
-          "entity_b": "canon_Other_00614",
+          "entity_a": "canon_Method_02966",
+          "entity_b": "canon_Method_05085",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Cross-lingual Neural Belief Tracking Framework",
-          "surface_form_b": "word-level information",
-          "structural_score": 0.951126,
-          "semantic_score": 0.882884,
-          "fused_score": 0.917005
+          "surface_form_a": "deep networks",
+          "surface_form_b": "large neural networks",
+          "structural_score": 0.886298,
+          "semantic_score": 0.948212,
+          "fused_score": 0.917255
         },
         {
-          "entity_a": "canon_Metric_00130",
-          "entity_b": "canon_Other_00448",
+          "entity_a": "canon_Material_01216",
+          "entity_b": "canon_Material_01347",
           "materialized_post_cutoff": true,
-          "surface_form_a": "model perplexity",
-          "surface_form_b": "log loss",
-          "structural_score": 0.939825,
-          "semantic_score": 0.91299,
-          "fused_score": 0.926408
+          "surface_form_a": "Linked WikiText-2 dataset",
+          "surface_form_b": "real Wikipedia data",
+          "structural_score": 0.954779,
+          "semantic_score": 0.908687,
+          "fused_score": 0.931733
         },
         {
-          "entity_a": "canon_Other_03323",
-          "entity_b": "canon_Other_03620",
+          "entity_a": "canon_Method_03593",
+          "entity_b": "canon_Method_04545",
           "materialized_post_cutoff": true,
-          "surface_form_a": "structural cues",
-          "surface_form_b": "visual cues",
-          "structural_score": 0.923312,
-          "semantic_score": 0.920366,
-          "fused_score": 0.921839
+          "surface_form_a": "self-supervised learning objective",
+          "surface_form_b": "fine-tuned version",
+          "structural_score": 0.879226,
+          "semantic_score": 0.953835,
+          "fused_score": 0.91653
+        },
+        {
+          "entity_a": "canon_Other_02954",
+          "entity_b": "canon_Other_03632",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "lexical constraints",
+          "surface_form_b": "Contextual Word Alignments",
+          "structural_score": 0.898829,
+          "semantic_score": 0.949494,
+          "fused_score": 0.924161
+        },
+        {
+          "entity_a": "canon_Task_02170",
+          "entity_b": "canon_Task_02498",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "Local Word Discovery",
+          "surface_form_b": "discourse classification",
+          "structural_score": 0.953701,
+          "semantic_score": 0.891704,
+          "fused_score": 0.922702
+        },
+        {
+          "entity_a": "canon_Other_02659",
+          "entity_b": "canon_Other_03167",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "slot labels",
+          "surface_form_b": "domain-invariance",
+          "structural_score": 0.943483,
+          "semantic_score": 0.919198,
+          "fused_score": 0.93134
+        },
+        {
+          "entity_a": "canon_Method_02056",
+          "entity_b": "canon_Method_04439",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "global inference",
+          "surface_form_b": "fine-tuning method",
+          "structural_score": 0.926059,
+          "semantic_score": 0.913369,
+          "fused_score": 0.919714
+        },
+        {
+          "entity_a": "canon_Method_02572",
+          "entity_b": "canon_Method_04285",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "loss function modification",
+          "surface_form_b": "softmax function",
+          "structural_score": 0.916727,
+          "semantic_score": 0.934226,
+          "fused_score": 0.925477
         },
         {
           "entity_a": "canon_Method_02108",
-          "entity_b": "canon_Other_02823",
+          "entity_b": "canon_Other_01067",
           "materialized_post_cutoff": true,
           "surface_form_a": "Subword-level Word Vector Representations",
-          "surface_form_b": "general and domain word embeddings",
-          "structural_score": 0.945633,
-          "semantic_score": 0.903767,
-          "fused_score": 0.9247
+          "surface_form_b": "out-of-vocabulary words",
+          "structural_score": 0.929576,
+          "semantic_score": 0.945235,
+          "fused_score": 0.937406
         },
         {
-          "entity_a": "canon_Material_00609",
-          "entity_b": "canon_Method_02108",
+          "entity_a": "canon_Other_02497",
+          "entity_b": "canon_Other_03354",
           "materialized_post_cutoff": true,
-          "surface_form_a": "textual descriptions",
-          "surface_form_b": "Subword-level Word Vector Representations",
-          "structural_score": 0.942227,
-          "semantic_score": 0.908531,
-          "fused_score": 0.925379
+          "surface_form_a": "embedding similarity function",
+          "surface_form_b": "word relatedness information",
+          "structural_score": 0.944775,
+          "semantic_score": 0.890205,
+          "fused_score": 0.91749
         },
         {
-          "entity_a": "canon_Material_01467",
-          "entity_b": "canon_Task_00311",
+          "entity_a": "canon_Method_01361",
+          "entity_b": "canon_Other_01042",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Cross-Lingual Web-Document Pairs",
-          "surface_form_b": "Fine-grained Coordinated Cross-lingual Text Stream Alignment",
-          "structural_score": 0.955603,
-          "semantic_score": 0.91358,
-          "fused_score": 0.934592
+          "surface_form_a": "subword-level (character and character n-gram) representations",
+          "surface_form_b": "linguistic common-sense knowledge bases",
+          "structural_score": 0.937308,
+          "semantic_score": 0.912741,
+          "fused_score": 0.925025
         },
         {
-          "entity_a": "canon_Other_03354",
-          "entity_b": "canon_Other_04127",
+          "entity_a": "canon_Other_02823",
+          "entity_b": "canon_Task_01009",
           "materialized_post_cutoff": true,
-          "surface_form_a": "word relatedness information",
-          "surface_form_b": "linguistic markers",
-          "structural_score": 0.944146,
-          "semantic_score": 0.904183,
-          "fused_score": 0.924165
+          "surface_form_a": "general and domain word embeddings",
+          "surface_form_b": "Qualitative Word Embeddings Evaluation",
+          "structural_score": 0.916819,
+          "semantic_score": 0.955271,
+          "fused_score": 0.936045
         },
         {
-          "entity_a": "canon_Method_04197",
-          "entity_b": "canon_Method_05462",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "general pre-training",
-          "surface_form_b": "fine-tuning paradigm",
-          "structural_score": 0.938913,
-          "semantic_score": 0.923182,
-          "fused_score": 0.931048
-        },
-        {
-          "entity_a": "canon_Method_00438",
-          "entity_b": "canon_Method_03490",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "entity-centric models",
-          "surface_form_b": "entity alignment framework",
-          "structural_score": 0.925238,
-          "semantic_score": 0.941082,
-          "fused_score": 0.93316
-        },
-        {
-          "entity_a": "canon_Method_01698",
-          "entity_b": "canon_Other_02129",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "neural network-based natural language processing algorithms",
-          "surface_form_b": "structural information about language",
-          "structural_score": 0.955451,
-          "semantic_score": 0.883091,
-          "fused_score": 0.919271
-        },
-        {
-          "entity_a": "canon_Material_01462",
-          "entity_b": "canon_Task_01189",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "Parallel Cross-Lingual Semantic Role Labeling Dataset",
-          "surface_form_b": "cross-sentence inference problems",
-          "structural_score": 0.961306,
-          "semantic_score": 0.92979,
-          "fused_score": 0.945548
-        },
-        {
-          "entity_a": "canon_Material_00991",
-          "entity_b": "canon_Task_02437",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "web-scale documents",
-          "surface_form_b": "document-to-document information retrieval",
-          "structural_score": 0.943157,
-          "semantic_score": 0.90046,
-          "fused_score": 0.921809
-        },
-        {
-          "entity_a": "canon_Other_04079",
-          "entity_b": "canon_Other_04203",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "language learners",
-          "surface_form_b": "linguistic, cognitive and social perspective",
-          "structural_score": 0.961287,
-          "semantic_score": 0.889642,
-          "fused_score": 0.925465
-        },
-        {
-          "entity_a": "canon_Material_01467",
-          "entity_b": "canon_Method_03838",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "Cross-Lingual Web-Document Pairs",
-          "surface_form_b": "Cross-lingual word embedding (CWE) algorithms",
-          "structural_score": 0.946357,
-          "semantic_score": 0.913861,
-          "fused_score": 0.930109
-        },
-        {
-          "entity_a": "canon_Method_01312",
-          "entity_b": "canon_Method_01382",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "recurrent neural architectures",
-          "surface_form_b": "linear and recurrent neural net language models",
-          "structural_score": 0.956724,
-          "semantic_score": 0.933828,
-          "fused_score": 0.945276
-        },
-        {
-          "entity_a": "canon_Method_03341",
-          "entity_b": "canon_Method_03342",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "reward learning",
-          "surface_form_b": "optimal policy",
-          "structural_score": 0.97726,
-          "semantic_score": 0.901049,
-          "fused_score": 0.939155
-        },
-        {
-          "entity_a": "canon_Task_01468",
-          "entity_b": "canon_Task_02575",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "argument generation",
-          "surface_form_b": "sentence-level training",
-          "structural_score": 0.954716,
-          "semantic_score": 0.910652,
-          "fused_score": 0.932684
-        },
-        {
-          "entity_a": "canon_Task_00865",
-          "entity_b": "canon_Task_01560",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "Multimodal Emotion Detection",
-          "surface_form_b": "Twitter Emotion and Sentiment Recognition",
-          "structural_score": 0.956531,
-          "semantic_score": 0.909216,
-          "fused_score": 0.932874
-        },
-        {
-          "entity_a": "canon_Material_01203",
-          "entity_b": "canon_Other_03818",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "Written Multilingual Discourse",
-          "surface_form_b": "cross-linguistic non-arbitrariness",
-          "structural_score": 0.932101,
-          "semantic_score": 0.912717,
-          "fused_score": 0.922409
-        },
-        {
-          "entity_a": "canon_Method_03255",
-          "entity_b": "canon_Other_03123",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "general-purpose embedding of",
-          "surface_form_b": "unified vector space",
-          "structural_score": 0.942301,
-          "semantic_score": 0.902974,
-          "fused_score": 0.922637
-        },
-        {
-          "entity_a": "canon_Material_01935",
-          "entity_b": "canon_Other_01424",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "contextual morphological tag data",
-          "surface_form_b": "literal usage metric",
-          "structural_score": 0.954842,
-          "semantic_score": 0.883128,
-          "fused_score": 0.918985
-        },
-        {
-          "entity_a": "canon_Method_03494",
-          "entity_b": "canon_Task_02133",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "character-level and contextual language model representations",
-          "surface_form_b": "cross-lingual natural language inference",
-          "structural_score": 0.954433,
-          "semantic_score": 0.894242,
-          "fused_score": 0.924338
-        },
-        {
-          "entity_a": "canon_Other_01381",
-          "entity_b": "canon_Task_01279",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "gold syntax trees",
-          "surface_form_b": "multilingual dependency parsing",
-          "structural_score": 0.96201,
-          "semantic_score": 0.907724,
-          "fused_score": 0.934867
-        },
-        {
-          "entity_a": "canon_Other_02347",
-          "entity_b": "canon_Other_03605",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "DS) word",
-          "surface_form_b": "linguistic task",
-          "structural_score": 0.933554,
-          "semantic_score": 0.912501,
-          "fused_score": 0.923028
-        },
-        {
-          "entity_a": "canon_Material_01434",
-          "entity_b": "canon_Material_01612",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "Natural Language Mathematical Texts",
-          "surface_form_b": "formal languages",
-          "structural_score": 0.951416,
-          "semantic_score": 0.895387,
-          "fused_score": 0.923401
-        },
-        {
-          "entity_a": "canon_Method_02108",
+          "entity_a": "canon_Method_04912",
           "entity_b": "canon_Task_00894",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Subword-level Word Vector Representations",
+          "surface_form_a": "Multi-Term Adam (",
           "surface_form_b": "low-resource cross-language transfer",
-          "structural_score": 0.944473,
-          "semantic_score": 0.910517,
-          "fused_score": 0.927495
+          "structural_score": 0.941995,
+          "semantic_score": 0.891546,
+          "fused_score": 0.91677
         },
         {
-          "entity_a": "canon_Task_02449",
-          "entity_b": "canon_Task_02544",
+          "entity_a": "canon_Material_00821",
+          "entity_b": "canon_Material_01462",
           "materialized_post_cutoff": true,
-          "surface_form_a": "neural metaphor processing",
-          "surface_form_b": "Automated metaphor detection",
-          "structural_score": 0.899963,
-          "semantic_score": 0.936728,
-          "fused_score": 0.918346
+          "surface_form_a": "Noisy Multilingual Low-Resource Setting",
+          "surface_form_b": "Parallel Cross-Lingual Semantic Role Labeling Dataset",
+          "structural_score": 0.935828,
+          "semantic_score": 0.910242,
+          "fused_score": 0.923035
         },
         {
-          "entity_a": "canon_Material_00942",
-          "entity_b": "canon_Task_01279",
+          "entity_a": "canon_Material_00642",
+          "entity_b": "canon_Material_01634",
           "materialized_post_cutoff": true,
-          "surface_form_a": "sentiment-labeled monolingual text",
-          "surface_form_b": "multilingual dependency parsing",
-          "structural_score": 0.949639,
-          "semantic_score": 0.905065,
-          "fused_score": 0.927352
+          "surface_form_a": "WebNLG dataset",
+          "surface_form_b": "GENIA datasets",
+          "structural_score": 0.93338,
+          "semantic_score": 0.93978,
+          "fused_score": 0.93658
+        },
+        {
+          "entity_a": "canon_Material_00066",
+          "entity_b": "canon_Task_01681",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "out-of-domain data",
+          "surface_form_b": "data-driven research",
+          "structural_score": 0.956579,
+          "semantic_score": 0.926977,
+          "fused_score": 0.941778
+        },
+        {
+          "entity_a": "canon_Method_01318",
+          "entity_b": "canon_Method_03187",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "Document Embedding Enhanced",
+          "surface_form_b": "embedding adaptation strategies",
+          "structural_score": 0.939141,
+          "semantic_score": 0.908384,
+          "fused_score": 0.923763
+        },
+        {
+          "entity_a": "canon_Other_03814",
+          "entity_b": "canon_Other_03816",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "language family",
+          "surface_form_b": "concept-aligned, cross-lingual",
+          "structural_score": 0.98128,
+          "semantic_score": 0.866974,
+          "fused_score": 0.924127
+        },
+        {
+          "entity_a": "canon_Method_04534",
+          "entity_b": "canon_Task_01691",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "SaLoss models",
+          "surface_form_b": "semantic search",
+          "structural_score": 0.932416,
+          "semantic_score": 0.903011,
+          "fused_score": 0.917714
+        },
+        {
+          "entity_a": "canon_Other_01859",
+          "entity_b": "canon_Other_02750",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "Multi-Linguality",
+          "surface_form_b": "target language properties",
+          "structural_score": 0.95543,
+          "semantic_score": 0.908544,
+          "fused_score": 0.931987
+        },
+        {
+          "entity_a": "canon_Method_04362",
+          "entity_b": "canon_Method_04992",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "All-in-One Speech Translation Toolkit",
+          "surface_form_b": "simultaneous machine translation (SiMT) systems",
+          "structural_score": 0.905926,
+          "semantic_score": 0.94873,
+          "fused_score": 0.927328
+        },
+        {
+          "entity_a": "canon_Material_00553",
+          "entity_b": "canon_Task_00618",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "Large-Scale Supervised Few-Shot Relation Classification Dataset",
+          "surface_form_b": "zero-shot specialization",
+          "structural_score": 0.970367,
+          "semantic_score": 0.887664,
+          "fused_score": 0.929015
+        },
+        {
+          "entity_a": "canon_Method_01481",
+          "entity_b": "canon_Method_03300",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "Scalable Wide and Deep Learning",
+          "surface_form_b": "Multi-Channel Convolutional Neural Network",
+          "structural_score": 0.96094,
+          "semantic_score": 0.883666,
+          "fused_score": 0.922303
+        },
+        {
+          "entity_a": "canon_Other_01021",
+          "entity_b": "canon_Other_03971",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "external lexical knowledge",
+          "surface_form_b": "lexical analogies",
+          "structural_score": 0.917808,
+          "semantic_score": 0.925495,
+          "fused_score": 0.921651
+        },
+        {
+          "entity_a": "canon_Other_01786",
+          "entity_b": "canon_Other_02734",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "text and graph structure",
+          "surface_form_b": "Text attributes",
+          "structural_score": 0.936574,
+          "semantic_score": 0.906741,
+          "fused_score": 0.921658
+        },
+        {
+          "entity_a": "canon_Other_01429",
+          "entity_b": "canon_Other_01751",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "attention space",
+          "surface_form_b": "continuous attention",
+          "structural_score": 0.959858,
+          "semantic_score": 0.97197,
+          "fused_score": 0.965914
+        },
+        {
+          "entity_a": "canon_Metric_00272",
+          "entity_b": "canon_Task_01691",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "Retrieval",
+          "surface_form_b": "semantic search",
+          "structural_score": 0.955616,
+          "semantic_score": 0.91285,
+          "fused_score": 0.934233
+        },
+        {
+          "entity_a": "canon_Method_01900",
+          "entity_b": "canon_Method_03131",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "source separation and speech recognition functions",
+          "surface_form_b": "automatic speech recognition systems",
+          "structural_score": 0.91954,
+          "semantic_score": 0.923075,
+          "fused_score": 0.921307
+        },
+        {
+          "entity_a": "canon_Material_00537",
+          "entity_b": "canon_Other_03079",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "news sources",
+          "surface_form_b": "textual MWPs",
+          "structural_score": 0.963064,
+          "semantic_score": 0.883613,
+          "fused_score": 0.923339
+        },
+        {
+          "entity_a": "canon_Method_03490",
+          "entity_b": "canon_Other_01299",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "entity alignment framework",
+          "surface_form_b": "entity-relation pairs",
+          "structural_score": 0.899115,
+          "semantic_score": 0.938175,
+          "fused_score": 0.918645
         }
       ],
       "seeds": [
-        42,
-        123,
-        456
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
       ],
-      "note": "mean over 3 random draws of 75 from candidate pool",
-      "elapsed_seconds": 0.14,
+      "note": "pooled over 10 random draws of 75 from candidate pool",
+      "elapsed_seconds": 0.5,
       "setting": "random_baseline",
       "pool": "E:\\CAP\\Temporal-graph\\component5\\output\\gaps\\NLP_2021_candidates.json"
+    },
+    "mcnemar_vel_vs_fused0": {
+      "n_shared": 14,
+      "b": 0,
+      "c": 0,
+      "chi2": 0.0,
+      "p_value": 1.0
     }
   },
   "2022": {
@@ -3333,6 +3390,10 @@
       "misses": 9,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.88,
+      "ci95": [
+        0.7874,
+        0.9356
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Method_04285",
@@ -4248,6 +4309,10 @@
       "misses": 21,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.72,
+      "ci95": [
+        0.6096,
+        0.809
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Method_04492",
@@ -5152,7 +5217,7 @@
           "year": 2022
         }
       ],
-      "elapsed_seconds": 0.01,
+      "elapsed_seconds": 0.02,
       "setting": "fusion_control_alpha05",
       "alpha": 0.5,
       "pool": "E:\\CAP\\Temporal-graph\\component5\\output\\gaps\\NLP_2022_alpha0.5.json"
@@ -5163,6 +5228,10 @@
       "misses": 10,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.8667,
+      "ci95": [
+        0.7717,
+        0.9259
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Method_01009",
@@ -6310,317 +6379,352 @@
       "note": "no gaps available"
     },
     "random_baseline": {
-      "n": 75.0,
-      "hits": 28.33,
-      "misses": 46.67,
-      "candidate_gaps_scored": 75.0,
-      "hit_rate": 0.3778,
+      "n": 750,
+      "hits": 331,
+      "misses": 419,
+      "candidate_gaps_scored": 750,
+      "hit_rate": 0.4413,
+      "ci95": [
+        0.4062,
+        0.4771
+      ],
       "per_seed_hit_rates": [
+        0.4,
+        0.3467,
+        0.5067,
         0.3867,
-        0.3067,
-        0.44
+        0.4667,
+        0.4533,
+        0.4933,
+        0.4133,
+        0.44,
+        0.5067
       ],
       "top_hits": [
         {
-          "entity_a": "canon_Material_02334",
-          "entity_b": "canon_Method_04449",
+          "entity_a": "canon_Method_05004",
+          "entity_b": "canon_Other_03334",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Low-Resource Text-to-Speech",
-          "surface_form_b": "Speech Translation Technology",
-          "structural_score": 0.942444,
-          "semantic_score": 0.900342,
-          "fused_score": 0.921393
+          "surface_form_a": "concept-level analysis",
+          "surface_form_b": "domain-invariance",
+          "structural_score": 0.920219,
+          "semantic_score": 0.927104,
+          "fused_score": 0.923662
         },
         {
-          "entity_a": "canon_Material_01541",
-          "entity_b": "canon_Other_05233",
+          "entity_a": "canon_Other_02287",
+          "entity_b": "canon_Other_02925",
           "materialized_post_cutoff": true,
-          "surface_form_a": "event descriptions",
-          "surface_form_b": "event skeleton",
-          "structural_score": 0.918417,
-          "semantic_score": 0.923671,
-          "fused_score": 0.921044
+          "surface_form_a": "geometric characteristics of input space",
+          "surface_form_b": "natural distribution of numeric values",
+          "structural_score": 0.940316,
+          "semantic_score": 0.898462,
+          "fused_score": 0.919389
         },
         {
-          "entity_a": "canon_Other_02985",
-          "entity_b": "canon_Task_01727",
+          "entity_a": "canon_Task_02192",
+          "entity_b": "canon_Task_02904",
           "materialized_post_cutoff": true,
-          "surface_form_a": "shallow semantic content",
-          "surface_form_b": "Unsupervised Natural Language Inference",
-          "structural_score": 0.943857,
-          "semantic_score": 0.89801,
-          "fused_score": 0.920933
+          "surface_form_a": "Controllable Open-ended Question Generation",
+          "surface_form_b": "computational analysis of questions",
+          "structural_score": 0.942045,
+          "semantic_score": 0.897752,
+          "fused_score": 0.919898
         },
         {
-          "entity_a": "canon_Other_02744",
-          "entity_b": "canon_Other_04866",
+          "entity_a": "canon_Material_01065",
+          "entity_b": "canon_Other_01763",
           "materialized_post_cutoff": true,
-          "surface_form_a": "sentence-internal semantic role relations",
-          "surface_form_b": "semantic constituency structures",
-          "structural_score": 0.921793,
-          "semantic_score": 0.930043,
-          "fused_score": 0.925918
+          "surface_form_a": "web-scale documents",
+          "surface_form_b": "pre-extracted edit trees",
+          "structural_score": 0.938007,
+          "semantic_score": 0.90719,
+          "fused_score": 0.922599
         },
         {
-          "entity_a": "canon_Method_05869",
-          "entity_b": "canon_Task_01680",
+          "entity_a": "canon_Method_06094",
+          "entity_b": "canon_Task_02466",
           "materialized_post_cutoff": true,
-          "surface_form_a": "back-translation baseline",
-          "surface_form_b": "Myanmar-English translation tasks",
-          "structural_score": 0.950997,
-          "semantic_score": 0.90197,
-          "fused_score": 0.926484
+          "surface_form_a": "token- and sentence-level CBMI",
+          "surface_form_b": "De-biasing Distantly Supervised Named Entity Recognition",
+          "structural_score": 0.965701,
+          "semantic_score": 0.872172,
+          "fused_score": 0.918937
         },
         {
-          "entity_a": "canon_Method_04267",
-          "entity_b": "canon_Method_05453",
+          "entity_a": "canon_Material_00437",
+          "entity_b": "canon_Material_00506",
           "materialized_post_cutoff": true,
-          "surface_form_a": "machine self-supervision",
-          "surface_form_b": "Latent Structured Output Learning",
-          "structural_score": 0.955071,
-          "semantic_score": 0.895816,
-          "fused_score": 0.925443
+          "surface_form_a": "monolingual and parallel corpora",
+          "surface_form_b": "Google Billion word corpus",
+          "structural_score": 0.936484,
+          "semantic_score": 0.928433,
+          "fused_score": 0.932458
         },
         {
-          "entity_a": "canon_Other_01599",
-          "entity_b": "canon_Task_01404",
+          "entity_a": "canon_Other_05277",
+          "entity_b": "canon_Task_01524",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Chinese lexical knowledge",
-          "surface_form_b": "multilingual dependency parsing",
-          "structural_score": 0.959079,
-          "semantic_score": 0.904562,
-          "fused_score": 0.93182
+          "surface_form_a": "task-specific",
+          "surface_form_b": "knowledge-driven tasks",
+          "structural_score": 0.92402,
+          "semantic_score": 0.912919,
+          "fused_score": 0.91847
         },
         {
-          "entity_a": "canon_Method_06193",
-          "entity_b": "canon_Task_01664",
+          "entity_a": "canon_Method_03250",
+          "entity_b": "canon_Method_04492",
           "materialized_post_cutoff": true,
-          "surface_form_a": "prompt tuning technique",
-          "surface_form_b": "system tuning",
-          "structural_score": 0.93557,
-          "semantic_score": 0.932277,
-          "fused_score": 0.933924
+          "surface_form_a": "Cross-Domain Generalization",
+          "surface_form_b": "general pre-training",
+          "structural_score": 0.93365,
+          "semantic_score": 0.917235,
+          "fused_score": 0.925442
         },
         {
-          "entity_a": "canon_Method_03061",
-          "entity_b": "canon_Task_02554",
+          "entity_a": "canon_Other_04682",
+          "entity_b": "canon_Task_01272",
           "materialized_post_cutoff": true,
-          "surface_form_a": "multi-layer LSTMs",
-          "surface_form_b": "Fine-Tuned",
-          "structural_score": 0.951154,
-          "semantic_score": 0.93824,
-          "fused_score": 0.944697
+          "surface_form_a": "static word embeddings",
+          "surface_form_b": "text-image embeddings",
+          "structural_score": 0.925162,
+          "semantic_score": 0.917508,
+          "fused_score": 0.921335
         },
         {
-          "entity_a": "canon_Material_01824",
-          "entity_b": "canon_Task_00787",
+          "entity_a": "canon_Other_01810",
+          "entity_b": "canon_Other_02439",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Noun Compound Dataset",
-          "surface_form_b": "Chinese Word",
-          "structural_score": 0.948781,
-          "semantic_score": 0.915263,
-          "fused_score": 0.932022
+          "surface_form_a": "synthetic keyphrases",
+          "surface_form_b": "high-level language descriptions",
+          "structural_score": 0.939175,
+          "semantic_score": 0.918485,
+          "fused_score": 0.92883
         },
         {
-          "entity_a": "canon_Method_01649",
-          "entity_b": "canon_Method_02665",
+          "entity_a": "canon_Task_00256",
+          "entity_b": "canon_Task_03098",
           "materialized_post_cutoff": true,
-          "surface_form_a": "joint approach",
-          "surface_form_b": "computational framework",
-          "structural_score": 0.932939,
-          "semantic_score": 0.909759,
-          "fused_score": 0.921349
+          "surface_form_a": "summary generation",
+          "surface_form_b": "Uncommon Word Generation",
+          "structural_score": 0.947934,
+          "semantic_score": 0.904483,
+          "fused_score": 0.926208
         },
         {
-          "entity_a": "canon_Method_02416",
-          "entity_b": "canon_Other_04200",
+          "entity_a": "canon_Method_02141",
+          "entity_b": "canon_Method_03413",
           "materialized_post_cutoff": true,
-          "surface_form_a": "ngram-based language model (LM)",
-          "surface_form_b": "additive domain-specific vocabulary",
-          "structural_score": 0.961163,
-          "semantic_score": 0.878551,
-          "fused_score": 0.919857
+          "surface_form_a": "Adaptive Semi-supervised Learning",
+          "surface_form_b": "hybrid classification method",
+          "structural_score": 0.925178,
+          "semantic_score": 0.912205,
+          "fused_score": 0.918691
         },
         {
-          "entity_a": "canon_Task_02290",
-          "entity_b": "canon_Task_02293",
+          "entity_a": "canon_Task_01345",
+          "entity_b": "canon_Task_01494",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Neural Argument Generation",
-          "surface_form_b": "general text generation tasks",
-          "structural_score": 0.994673,
-          "semantic_score": 0.858188,
-          "fused_score": 0.92643
+          "surface_form_a": "Low-Resource Unsupervised Duplicate Question Detection",
+          "surface_form_b": "question summarization",
+          "structural_score": 0.949331,
+          "semantic_score": 0.896799,
+          "fused_score": 0.923065
         },
         {
-          "entity_a": "canon_Material_00784",
-          "entity_b": "canon_Material_01511",
+          "entity_a": "canon_Other_00943",
+          "entity_b": "canon_Other_01599",
           "materialized_post_cutoff": true,
-          "surface_form_a": "annotated dialog data",
-          "surface_form_b": "human dialogue",
-          "structural_score": 0.958991,
-          "semantic_score": 0.930226,
-          "fused_score": 0.944608
+          "surface_form_a": "lexical constraints",
+          "surface_form_b": "Chinese lexical knowledge",
+          "structural_score": 0.910146,
+          "semantic_score": 0.946474,
+          "fused_score": 0.92831
         },
         {
-          "entity_a": "canon_Method_03799",
-          "entity_b": "canon_Task_01329",
+          "entity_a": "canon_Material_00696",
+          "entity_b": "canon_Other_03249",
           "materialized_post_cutoff": true,
-          "surface_form_a": "entity alignment framework",
-          "surface_form_b": "Low-resource Deep Entity Resolution",
-          "structural_score": 0.971204,
-          "semantic_score": 0.888105,
-          "fused_score": 0.929655
+          "surface_form_a": "textual descriptions",
+          "surface_form_b": "textual MWPs",
+          "structural_score": 0.945641,
+          "semantic_score": 0.937245,
+          "fused_score": 0.941443
         },
         {
-          "entity_a": "canon_Other_01873",
-          "entity_b": "canon_Task_02381",
+          "entity_a": "canon_Task_00466",
+          "entity_b": "canon_Task_02603",
           "materialized_post_cutoff": true,
-          "surface_form_a": "cluster centroids",
-          "surface_form_b": "Unsupervised clustering",
-          "structural_score": 0.935097,
-          "semantic_score": 0.943225,
-          "fused_score": 0.939161
+          "surface_form_a": "entity detection",
+          "surface_form_b": "summary-worthy entity classification task",
+          "structural_score": 0.932506,
+          "semantic_score": 0.916065,
+          "fused_score": 0.924285
         },
         {
-          "entity_a": "canon_Material_00283",
-          "entity_b": "canon_Material_00437",
+          "entity_a": "canon_Other_02273",
+          "entity_b": "canon_Other_03417",
           "materialized_post_cutoff": true,
-          "surface_form_a": "English and Chinese corpora",
-          "surface_form_b": "monolingual and parallel corpora",
-          "structural_score": 0.907388,
-          "semantic_score": 0.939279,
-          "fused_score": 0.923334
+          "surface_form_a": "incorrect word selection",
+          "surface_form_b": "answer strings",
+          "structural_score": 0.917474,
+          "semantic_score": 0.919153,
+          "fused_score": 0.918314
         },
         {
-          "entity_a": "canon_Method_01084",
-          "entity_b": "canon_Other_00187",
+          "entity_a": "canon_Task_00743",
+          "entity_b": "canon_Task_02076",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Hyperbolic Embeddings",
-          "surface_form_b": "hyperbolic space",
-          "structural_score": 0.941389,
-          "semantic_score": 0.939466,
-          "fused_score": 0.940427
+          "surface_form_a": "OIE tasks",
+          "surface_form_b": "CTRP) task",
+          "structural_score": 0.948988,
+          "semantic_score": 0.892221,
+          "fused_score": 0.920605
         },
         {
-          "entity_a": "canon_Material_01971",
-          "entity_b": "canon_Other_02330",
+          "entity_a": "canon_Material_00903",
+          "entity_b": "canon_Task_02861",
           "materialized_post_cutoff": true,
-          "surface_form_a": "contextual morphological tag data",
-          "surface_form_b": "structural information about language",
-          "structural_score": 0.944174,
-          "semantic_score": 0.903819,
-          "fused_score": 0.923996
+          "surface_form_a": "Noisy Multilingual Low-Resource Setting",
+          "surface_form_b": "Cross-lingual Named Entity Recognition",
+          "structural_score": 0.961948,
+          "semantic_score": 0.877113,
+          "fused_score": 0.919531
         },
         {
-          "entity_a": "canon_Method_05124",
-          "entity_b": "canon_Task_02337",
+          "entity_a": "canon_Method_03581",
+          "entity_b": "canon_Task_02875",
           "materialized_post_cutoff": true,
-          "surface_form_a": "entity re-ranking",
-          "surface_form_b": "Entity Relation Extraction",
-          "structural_score": 0.93013,
-          "semantic_score": 0.922418,
-          "fused_score": 0.926274
+          "surface_form_a": "costly sequence labeling module",
+          "surface_form_b": "Cross-era Sequence Segmentation",
+          "structural_score": 0.946653,
+          "semantic_score": 0.90346,
+          "fused_score": 0.925056
         },
         {
-          "entity_a": "canon_Task_00126",
-          "entity_b": "canon_Task_00443",
+          "entity_a": "canon_Method_06145",
+          "entity_b": "canon_Other_04331",
           "materialized_post_cutoff": true,
-          "surface_form_a": "commonsense reasoning",
-          "surface_form_b": "Grounded Commonsense Inference",
-          "structural_score": 0.875345,
-          "semantic_score": 0.974038,
-          "fused_score": 0.924691
+          "surface_form_a": "Linguistic Frameworks",
+          "surface_form_b": "linguistic, cognitive and social perspective",
+          "structural_score": 0.931788,
+          "semantic_score": 0.927956,
+          "fused_score": 0.929872
         },
         {
-          "entity_a": "canon_Method_03295",
-          "entity_b": "canon_Method_03636",
+          "entity_a": "canon_Material_01525",
+          "entity_b": "canon_Task_01786",
           "materialized_post_cutoff": true,
-          "surface_form_a": "statistical word alignment models",
-          "surface_form_b": "word alignment induction methods",
-          "structural_score": 0.950391,
-          "semantic_score": 0.949779,
-          "fused_score": 0.950085
+          "surface_form_a": "Cross-Lingual Web-Document Pairs",
+          "surface_form_b": "Multi-Task Cross-Lingual Transfer",
+          "structural_score": 0.967203,
+          "semantic_score": 0.905562,
+          "fused_score": 0.936383
         },
         {
-          "entity_a": "canon_Material_01018",
-          "entity_b": "canon_Task_01369",
+          "entity_a": "canon_Method_03872",
+          "entity_b": "canon_Other_03633",
           "materialized_post_cutoff": true,
-          "surface_form_a": "sentiment-labeled monolingual text",
-          "surface_form_b": "Low Resource Ad-hoc Cross-lingual Information Retrieval",
-          "structural_score": 0.93536,
-          "semantic_score": 0.926897,
-          "fused_score": 0.931129
+          "surface_form_a": "modular language and task representations",
+          "surface_form_b": "sentence and document levels",
+          "structural_score": 0.939813,
+          "semantic_score": 0.906059,
+          "fused_score": 0.922936
         },
         {
-          "entity_a": "canon_Method_01677",
-          "entity_b": "canon_Other_05153",
+          "entity_a": "canon_Method_02141",
+          "entity_b": "canon_Method_05871",
           "materialized_post_cutoff": true,
-          "surface_form_a": "recurrent neural architectures",
-          "surface_form_b": "neural network probabilities",
-          "structural_score": 0.946732,
-          "semantic_score": 0.90549,
-          "fused_score": 0.926111
+          "surface_form_a": "Adaptive Semi-supervised Learning",
+          "surface_form_b": "self-supervised schemes",
+          "structural_score": 0.949173,
+          "semantic_score": 0.980406,
+          "fused_score": 0.964789
         },
         {
-          "entity_a": "canon_Material_01760",
-          "entity_b": "canon_Other_01850",
+          "entity_a": "canon_Method_05061",
+          "entity_b": "canon_Task_02336",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Worldtree corpus",
-          "surface_form_b": "global, corpus-level information",
-          "structural_score": 0.942437,
-          "semantic_score": 0.9143,
-          "fused_score": 0.928368
+          "surface_form_a": "UNIfied-MOdal pre-training architecture",
+          "surface_form_b": "single-modal and multi-modal downstream tasks",
+          "structural_score": 0.951266,
+          "semantic_score": 0.918431,
+          "fused_score": 0.934848
         },
         {
-          "entity_a": "canon_Method_06066",
-          "entity_b": "canon_Method_06708",
+          "entity_a": "canon_Method_05550",
+          "entity_b": "canon_Method_05871",
           "materialized_post_cutoff": true,
-          "surface_form_a": "general abusive language classifiers",
-          "surface_form_b": "source domain learning",
-          "structural_score": 0.996204,
-          "semantic_score": 0.843406,
-          "fused_score": 0.919805
+          "surface_form_a": "Maximal Multiverse Learning",
+          "surface_form_b": "self-supervised schemes",
+          "structural_score": 0.958853,
+          "semantic_score": 0.897894,
+          "fused_score": 0.928373
         },
         {
-          "entity_a": "canon_Other_03576",
-          "entity_b": "canon_Task_01911",
+          "entity_a": "canon_Material_00944",
+          "entity_b": "canon_Other_02879",
           "materialized_post_cutoff": true,
-          "surface_form_a": "translation lexicon",
-          "surface_form_b": "corpus translation",
-          "structural_score": 0.879919,
-          "semantic_score": 0.960173,
-          "fused_score": 0.920046
+          "surface_form_a": "naturally occurring multimodal data",
+          "surface_form_b": "multimodal communication behaviors",
+          "structural_score": 0.959234,
+          "semantic_score": 0.88635,
+          "fused_score": 0.922792
         },
         {
-          "entity_a": "canon_Other_05119",
-          "entity_b": "canon_Task_02655",
+          "entity_a": "canon_Method_02502",
+          "entity_b": "canon_Method_05871",
           "materialized_post_cutoff": true,
-          "surface_form_a": "token-, word-, sentence-, and structure-level alignment objectives",
-          "surface_form_b": "sentence-level training",
-          "structural_score": 0.950786,
-          "semantic_score": 0.904777,
-          "fused_score": 0.927782
+          "surface_form_a": "large-scale system",
+          "surface_form_b": "self-supervised schemes",
+          "structural_score": 0.9399,
+          "semantic_score": 0.909356,
+          "fused_score": 0.924628
         },
         {
-          "entity_a": "canon_Method_03764",
-          "entity_b": "canon_Other_01961",
+          "entity_a": "canon_Method_05953",
+          "entity_b": "canon_Other_00564",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Cross Segment Attention",
-          "surface_form_b": "Machine Attention",
-          "structural_score": 0.918275,
-          "semantic_score": 0.945847,
-          "fused_score": 0.932061
+          "surface_form_a": "Information-theoretic Approach",
+          "surface_form_b": "ground truth labels",
+          "structural_score": 0.978192,
+          "semantic_score": 0.860887,
+          "fused_score": 0.919539
+        },
+        {
+          "entity_a": "canon_Method_02327",
+          "entity_b": "canon_Method_04557",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "Multi-Head Attention",
+          "surface_form_b": "Cross-Document Attention",
+          "structural_score": 0.93947,
+          "semantic_score": 0.927691,
+          "fused_score": 0.933581
         }
       ],
       "seeds": [
-        42,
-        123,
-        456
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
       ],
-      "note": "mean over 3 random draws of 75 from candidate pool",
-      "elapsed_seconds": 0.12,
+      "note": "pooled over 10 random draws of 75 from candidate pool",
+      "elapsed_seconds": 0.4,
       "setting": "random_baseline",
       "pool": "E:\\CAP\\Temporal-graph\\component5\\output\\gaps\\NLP_2022_candidates.json"
+    },
+    "mcnemar_vel_vs_fused0": {
+      "n_shared": 10,
+      "b": 0,
+      "c": 0,
+      "chi2": 0.0,
+      "p_value": 1.0
     }
   },
   "2023": {
@@ -6630,6 +6734,10 @@
       "misses": 10,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.8667,
+      "ci95": [
+        0.7717,
+        0.9259
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Method_04596",
@@ -7534,7 +7642,7 @@
           "year": 2023
         }
       ],
-      "elapsed_seconds": 0.0,
+      "elapsed_seconds": 0.01,
       "setting": "fused_only_alpha0",
       "alpha": 0.0,
       "pool": "E:\\CAP\\Temporal-graph\\component5\\output\\gaps\\NLP_2023_alpha0.json"
@@ -7545,6 +7653,10 @@
       "misses": 22,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.7067,
+      "ci95": [
+        0.5956,
+        0.7976
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Method_07565",
@@ -8460,6 +8572,10 @@
       "misses": 17,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.7733,
+      "ci95": [
+        0.6666,
+        0.8534
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Method_00299",
@@ -9589,7 +9705,7 @@
           "priority": 8.665676
         }
       ],
-      "elapsed_seconds": 0.0,
+      "elapsed_seconds": 0.01,
       "setting": "velocity_corrected",
       "alpha": 0.0,
       "pool": "E:\\CAP\\Temporal-graph\\component6\\output\\reranked\\NLP_2023_alpha0.json"
@@ -9607,287 +9723,272 @@
       "note": "no gaps available"
     },
     "random_baseline": {
-      "n": 75.0,
-      "hits": 24.33,
-      "misses": 50.67,
-      "candidate_gaps_scored": 75.0,
-      "hit_rate": 0.3244,
+      "n": 750,
+      "hits": 256,
+      "misses": 494,
+      "candidate_gaps_scored": 750,
+      "hit_rate": 0.3413,
+      "ci95": [
+        0.3083,
+        0.376
+      ],
       "per_seed_hit_rates": [
+        0.2933,
+        0.4,
         0.3467,
-        0.3333,
-        0.2933
+        0.36,
+        0.3733,
+        0.3467,
+        0.2933,
+        0.32,
+        0.32,
+        0.36
       ],
       "top_hits": [
         {
-          "entity_a": "canon_Other_04855",
-          "entity_b": "canon_Other_05021",
+          "entity_a": "canon_Other_04028",
+          "entity_b": "canon_Task_00936",
           "materialized_post_cutoff": true,
-          "surface_form_a": "bottom-up and top-down compositional information",
-          "surface_form_b": "fine-to-coarse grained information",
-          "structural_score": 0.955695,
-          "semantic_score": 0.901832,
-          "fused_score": 0.928763
+          "surface_form_a": "Chinese spelling errors",
+          "surface_form_b": "Chinese Word",
+          "structural_score": 0.937462,
+          "semantic_score": 0.905628,
+          "fused_score": 0.921545
         },
         {
-          "entity_a": "canon_Task_02934",
-          "entity_b": "canon_Task_03658",
+          "entity_a": "canon_Method_02554",
+          "entity_b": "canon_Method_02689",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Cross-lingual Named Entity Recognition",
-          "surface_form_b": "Web-based Question Answering Systems",
-          "structural_score": 0.966104,
-          "semantic_score": 0.88022,
-          "fused_score": 0.923162
+          "surface_form_a": "Hierarchical Attention Strategy",
+          "surface_form_b": "Multi-Head Attention",
+          "structural_score": 0.914319,
+          "semantic_score": 0.930459,
+          "fused_score": 0.922389
         },
         {
-          "entity_a": "canon_Method_07605",
-          "entity_b": "canon_Task_03488",
+          "entity_a": "canon_Method_02626",
+          "entity_b": "canon_Method_03582",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Open-source Translation Framework",
-          "surface_form_b": "English-German translation",
-          "structural_score": 0.950186,
-          "semantic_score": 0.907312,
-          "fused_score": 0.928749
+          "surface_form_a": "neural reparameterizations",
+          "surface_form_b": "vanilla neural encoders",
+          "structural_score": 0.943849,
+          "semantic_score": 0.898676,
+          "fused_score": 0.921263
         },
         {
-          "entity_a": "canon_Method_07704",
-          "entity_b": "canon_Task_02474",
+          "entity_a": "canon_Material_02228",
+          "entity_b": "canon_Other_03743",
           "materialized_post_cutoff": true,
-          "surface_form_a": "adaptive clustering module",
-          "surface_form_b": "Supporting Clustering",
-          "structural_score": 0.96992,
-          "semantic_score": 0.875779,
-          "fused_score": 0.922849
+          "surface_form_a": "multilingual synthetic sentences",
+          "surface_form_b": "translation lexicon",
+          "structural_score": 0.933455,
+          "semantic_score": 0.91511,
+          "fused_score": 0.924283
         },
         {
-          "entity_a": "canon_Method_06782",
-          "entity_b": "canon_Task_00927",
+          "entity_a": "canon_Method_02451",
+          "entity_b": "canon_Other_02414",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Language-Agnostic Meta-Learning",
-          "surface_form_b": "Endless Language Knowledge Acquisition",
-          "structural_score": 0.929533,
-          "semantic_score": 0.932894,
-          "fused_score": 0.931214
+          "surface_form_a": "word embedding approaches",
+          "surface_form_b": "character, word, and sentence embeddings",
+          "structural_score": 0.925469,
+          "semantic_score": 0.92884,
+          "fused_score": 0.927154
         },
         {
-          "entity_a": "canon_Method_02099",
+          "entity_a": "canon_Material_01114",
+          "entity_b": "canon_Task_02934",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "large-scale unsupervised text corpus",
+          "surface_form_b": "Cross-lingual Named Entity Recognition",
+          "structural_score": 0.950956,
+          "semantic_score": 0.901367,
+          "fused_score": 0.926162
+        },
+        {
+          "entity_a": "canon_Other_02083",
+          "entity_b": "canon_Task_01100",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "ranking relation instances",
+          "surface_form_b": "pairwise ranking",
+          "structural_score": 0.942374,
+          "semantic_score": 0.935273,
+          "fused_score": 0.938824
+        },
+        {
+          "entity_a": "canon_Task_01328",
+          "entity_b": "canon_Task_01927",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "Diversified Text Generation",
+          "surface_form_b": "real-world natural language generation applications",
+          "structural_score": 0.922867,
+          "semantic_score": 0.919532,
+          "fused_score": 0.921199
+        },
+        {
+          "entity_a": "canon_Method_06105",
+          "entity_b": "canon_Task_01930",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "Auto-Formulation of Optimization Models",
+          "surface_form_b": "combinatorial optimisation problem",
+          "structural_score": 0.934334,
+          "semantic_score": 0.921388,
+          "fused_score": 0.927861
+        },
+        {
+          "entity_a": "canon_Method_00701",
+          "entity_b": "canon_Method_04240",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "multi-encoder",
+          "surface_form_b": "robust training",
+          "structural_score": 0.984628,
+          "semantic_score": 0.890127,
+          "fused_score": 0.937377
+        },
+        {
+          "entity_a": "canon_Method_07943",
+          "entity_b": "canon_Other_02206",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "OOV word embedding learning methods",
+          "surface_form_b": "Picturebook embedding",
+          "structural_score": 0.951964,
+          "semantic_score": 0.890638,
+          "fused_score": 0.921301
+        },
+        {
+          "entity_a": "canon_Method_06148",
+          "entity_b": "canon_Method_07136",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "self-supervised schemes",
+          "surface_form_b": "Weakly-supervised learning (",
+          "structural_score": 0.927661,
+          "semantic_score": 0.956737,
+          "fused_score": 0.942199
+        },
+        {
+          "entity_a": "canon_Material_00910",
+          "entity_b": "canon_Task_03570",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "Open IE corpus",
+          "surface_form_b": "Multilingual Model Pre-training",
+          "structural_score": 0.958754,
+          "semantic_score": 0.894757,
+          "fused_score": 0.926756
+        },
+        {
+          "entity_a": "canon_Material_02934",
+          "entity_b": "canon_Method_02555",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "part-of-speech (POS) dataset",
+          "surface_form_b": "Word-Level Alignment",
+          "structural_score": 0.959849,
+          "semantic_score": 0.886748,
+          "fused_score": 0.923299
+        },
+        {
+          "entity_a": "canon_Method_02647",
+          "entity_b": "canon_Task_01901",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "language-specific networks",
+          "surface_form_b": "Multi-Task Cross-Lingual Transfer",
+          "structural_score": 0.948729,
+          "semantic_score": 0.921496,
+          "fused_score": 0.935113
+        },
+        {
+          "entity_a": "canon_Material_01114",
+          "entity_b": "canon_Task_01520",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "large-scale unsupervised text corpus",
+          "surface_form_b": "individual named entity identification",
+          "structural_score": 0.948712,
+          "semantic_score": 0.914461,
+          "fused_score": 0.931586
+        },
+        {
+          "entity_a": "canon_Material_02373",
+          "entity_b": "canon_Task_02775",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "Low-Resource Text-to-Speech",
+          "surface_form_b": "Weakly Supervised, End-to-End Speech Recognition",
+          "structural_score": 0.94662,
+          "semantic_score": 0.921099,
+          "fused_score": 0.93386
+        },
+        {
+          "entity_a": "canon_Task_01033",
           "entity_b": "canon_Task_02279",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Competitive Neural Language Models",
+          "surface_form_a": "Language Recognition",
           "surface_form_b": "neural predictions",
-          "structural_score": 0.957659,
-          "semantic_score": 0.906936,
-          "fused_score": 0.932298
+          "structural_score": 0.965105,
+          "semantic_score": 0.888444,
+          "fused_score": 0.926775
         },
         {
-          "entity_a": "canon_Method_02862",
-          "entity_b": "canon_Method_06705",
+          "entity_a": "canon_Task_02176",
+          "entity_b": "canon_Task_03097",
           "materialized_post_cutoff": true,
-          "surface_form_a": "large-scale system",
-          "surface_form_b": "Stochastic Multi-Expert Patcher",
-          "structural_score": 0.96437,
-          "semantic_score": 0.877253,
-          "fused_score": 0.920811
-        },
-        {
-          "entity_a": "canon_Method_02706",
-          "entity_b": "canon_Other_03853",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "syntactic linearization techniques",
-          "surface_form_b": "syntactic cues",
-          "structural_score": 0.92496,
-          "semantic_score": 0.935428,
-          "fused_score": 0.930194
-        },
-        {
-          "entity_a": "canon_Method_02763",
-          "entity_b": "canon_Task_03423",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "multiple event extractors",
-          "surface_form_b": "Event Causality Identification (",
-          "structural_score": 0.937715,
-          "semantic_score": 0.918634,
-          "fused_score": 0.928174
-        },
-        {
-          "entity_a": "canon_Method_01026",
-          "entity_b": "canon_Method_01504",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "Transfer and Multi-Task Learning",
-          "surface_form_b": "multi-task learning approach",
-          "structural_score": 0.898249,
-          "semantic_score": 0.973928,
-          "fused_score": 0.936088
-        },
-        {
-          "entity_a": "canon_Method_03217",
-          "entity_b": "canon_Method_03794",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "Decode Regularization (",
-          "surface_form_b": "orthogonal regularization",
-          "structural_score": 0.946882,
-          "semantic_score": 0.896723,
-          "fused_score": 0.921803
-        },
-        {
-          "entity_a": "canon_Other_06277",
-          "entity_b": "canon_Task_00336",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "Human Lexical Annotations",
-          "surface_form_b": "lexical substitution task",
-          "structural_score": 0.931901,
-          "semantic_score": 0.917878,
-          "fused_score": 0.924889
-        },
-        {
-          "entity_a": "canon_Method_02991",
-          "entity_b": "canon_Method_03301",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "deep tool",
-          "surface_form_b": "Deep Factorization",
-          "structural_score": 0.941233,
-          "semantic_score": 0.949539,
-          "fused_score": 0.945386
-        },
-        {
-          "entity_a": "canon_Material_01553",
-          "entity_b": "canon_Method_06257",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "multilingual WordNet",
-          "surface_form_b": "multilingual dense passage retrieval framework",
-          "structural_score": 0.942967,
-          "semantic_score": 0.917143,
-          "fused_score": 0.930055
+          "surface_form_a": "personalized news recommendation",
+          "surface_form_b": "search and recommendation tasks",
+          "structural_score": 0.940435,
+          "semantic_score": 0.934376,
+          "fused_score": 0.937406
         },
         {
           "entity_a": "canon_Method_01005",
-          "entity_b": "canon_Method_06781",
+          "entity_b": "canon_Other_03320",
           "materialized_post_cutoff": true,
           "surface_form_a": "large-scale analysis",
-          "surface_form_b": "sequence-to-sequence hyperbolic models",
-          "structural_score": 0.938036,
-          "semantic_score": 0.908189,
-          "fused_score": 0.923113
+          "surface_form_b": "coarse- and fine-grained predictions",
+          "structural_score": 0.937358,
+          "semantic_score": 0.912223,
+          "fused_score": 0.924791
         },
         {
-          "entity_a": "canon_Method_04043",
-          "entity_b": "canon_Method_08026",
+          "entity_a": "canon_Material_00266",
+          "entity_b": "canon_Material_02885",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Hierarchical Encoder",
-          "surface_form_b": "shared encoder",
-          "structural_score": 0.941002,
-          "semantic_score": 0.949408,
-          "fused_score": 0.945205
+          "surface_form_a": "medical data",
+          "surface_form_b": "Medical Records",
+          "structural_score": 0.962741,
+          "semantic_score": 0.969055,
+          "fused_score": 0.965898
         },
         {
-          "entity_a": "canon_Method_04635",
-          "entity_b": "canon_Other_05387",
+          "entity_a": "canon_Material_00498",
+          "entity_b": "canon_Material_01096",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Co-attention Self-attention networks",
-          "surface_form_b": "self-attention functions",
-          "structural_score": 0.932144,
-          "semantic_score": 0.930088,
-          "fused_score": 0.931116
-        },
-        {
-          "entity_a": "canon_Method_03752",
-          "entity_b": "canon_Method_06149",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "hybrid classification method",
-          "surface_form_b": "adaptive clustering and classification",
-          "structural_score": 0.935439,
-          "semantic_score": 0.944893,
-          "fused_score": 0.940166
-        },
-        {
-          "entity_a": "canon_Other_02440",
-          "entity_b": "canon_Other_04997",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "semantic understanding of",
-          "surface_form_b": "semantic constituency structures",
-          "structural_score": 0.929581,
-          "semantic_score": 0.915204,
-          "fused_score": 0.922392
-        },
-        {
-          "entity_a": "canon_Method_06664",
-          "entity_b": "canon_Other_04866",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "low-effort annotation strategies",
-          "surface_form_b": "document-level",
-          "structural_score": 0.94276,
-          "semantic_score": 0.926163,
-          "fused_score": 0.934462
-        },
-        {
-          "entity_a": "canon_Material_00909",
-          "entity_b": "canon_Task_02769",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "Question-Answer Meaning Representation dataset",
-          "surface_form_b": "Unified Question Answering",
-          "structural_score": 0.95425,
-          "semantic_score": 0.928705,
-          "fused_score": 0.941477
-        },
-        {
-          "entity_a": "canon_Material_02293",
-          "entity_b": "canon_Method_03646",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "conversational chatbot",
-          "surface_form_b": "Dialogue-Act-Driven Conversation Model",
-          "structural_score": 0.943476,
-          "semantic_score": 0.898135,
-          "fused_score": 0.920805
-        },
-        {
-          "entity_a": "canon_Method_04805",
-          "entity_b": "canon_Other_03743",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "lexicon induction",
-          "surface_form_b": "translation lexicon",
-          "structural_score": 0.965532,
-          "semantic_score": 0.907141,
-          "fused_score": 0.936336
-        },
-        {
-          "entity_a": "canon_Metric_00101",
-          "entity_b": "canon_Task_02419",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "Answer Recall",
-          "surface_form_b": "Multi-Task Retrieval",
-          "structural_score": 0.969871,
-          "semantic_score": 0.882203,
-          "fused_score": 0.926037
-        },
-        {
-          "entity_a": "canon_Method_02555",
-          "entity_b": "canon_Method_07172",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "Word-Level Alignment",
-          "surface_form_b": "word-level KD",
-          "structural_score": 0.937381,
-          "semantic_score": 0.964456,
-          "fused_score": 0.950918
-        },
-        {
-          "entity_a": "canon_Other_01737",
-          "entity_b": "canon_Task_01206",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "argumentation annotations",
-          "surface_form_b": "Science Entailment task",
-          "structural_score": 0.944219,
-          "semantic_score": 0.915593,
-          "fused_score": 0.929906
+          "surface_form_a": "monolingual and parallel corpora",
+          "surface_form_b": "pairwise parallel corpora",
+          "structural_score": 0.908444,
+          "semantic_score": 0.963185,
+          "fused_score": 0.935814
         }
       ],
       "seeds": [
-        42,
-        123,
-        456
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
       ],
-      "note": "mean over 3 random draws of 75 from candidate pool",
-      "elapsed_seconds": 0.08,
+      "note": "pooled over 10 random draws of 75 from candidate pool",
+      "elapsed_seconds": 0.33,
       "setting": "random_baseline",
       "pool": "E:\\CAP\\Temporal-graph\\component5\\output\\gaps\\NLP_2023_candidates.json"
+    },
+    "mcnemar_vel_vs_fused0": {
+      "n_shared": 11,
+      "b": 0,
+      "c": 0,
+      "chi2": 0.0,
+      "p_value": 1.0
     }
   },
   "_metadata": {
@@ -9896,9 +9997,16 @@
     "primary_metric": "lenient_co_mention",
     "top_k": 75,
     "seeds": [
-      42,
-      123,
-      456
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
     ],
     "headline_alpha": 0.0,
     "fusion_control": 0.5,
@@ -9921,7 +10029,7 @@
       2022,
       2023
     ],
-    "generated_at": "2026-12-08T23:03:09",
-    "seconds": 8.812
+    "generated_at": "2026-12-11T23:18:23",
+    "seconds": 11.408
   }
 }

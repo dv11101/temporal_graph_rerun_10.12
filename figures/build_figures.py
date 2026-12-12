@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Rebuild paper Figures 3-8 from the CURRENT /sdp pipeline artifacts.
+"""Rebuild paper Figures 3-8 from the current pipeline artifacts.
 
-Run:  env -u PYTHONPATH /opt/anaconda3/bin/python3 figures/build_figures.py
+Run:  python figures/build_figures.py
 
-Every value plotted is read from a file under /Users/anjan/Desktop/sdp. The exact
-values used are written to figures/figure_data.json so each number is traceable.
-The old 1,400/840-corpus numbers are included only where explicitly marked
-"old corpus" (they are not re-runnable from the active pipeline).
+Every value plotted is read from the active 2,800 NLP / 1,200 COVID-19 pipeline
+outputs under this repository, and exact plotted values are saved to
+figures/figure_data.json.
 """
 from __future__ import annotations
 
@@ -203,11 +202,11 @@ def build_fig4():
         ax.set_title(f"{dom} — cutoff-local cumulative graph ({s['source_graph']})")
         ax.set_xlabel("Year"); ax.set_ylabel("Count"); ax.set_xticks(yrs)
         ax.legend(loc="upper left"); ax.grid(alpha=0.25)
-    fig.suptitle("Figure 4 — Growth of the cumulative yearly knowledge graphs", fontsize=13)
+    fig.suptitle("Figure 4 — Growth of the Cumulative Yearly Knowledge Graphs", fontsize=13)
     fig.text(0.5, -0.02,
              "Source: component4/graph_summary.json → cumulative_by_year of the deepest cutoff-local graph "
-             "(NLP_2023, COVID_2022). These are cutoff-local, leakage-free views on the 2,800/1,200 corpus; "
-             "they supersede the old 1,400/840 whole-corpus series.", ha="center", fontsize=7.5)
+             "(NLP_2023, COVID_2022) on the 2,800 NLP / 1,200 COVID-19 corpus.",
+             ha="center", fontsize=7.8)
     save(fig, "fig4_graph_growth.png")
 
 
@@ -228,15 +227,15 @@ def c5_setting(dom: str, cutoff: int, setting: str):
 CUTS = {"NLP": [2021, 2022, 2023], "COVID": [2020, 2021, 2022]}
 
 
-def grouped_grid(settings, title, filename, note, ylim=None):
+def grouped_grid(settings, title, filename, note, ylim=None, figsize=(15.4, 5.4)):
     """settings: list of (label, getter, color, hatch)."""
-    fig, axes = plt.subplots(1, 2, figsize=(14.2, 5.2))
+    fig, axes = plt.subplots(1, 2, figsize=figsize)
     stats_dump = {}
     for col, dom in enumerate(("NLP", "COVID")):
         ax = axes[col]
         cuts = CUTS[dom]
         x = np.arange(len(cuts))
-        width = 0.82 / len(settings)
+        width = 0.86 / len(settings)
         for i, (label, getter, color, hatch) in enumerate(settings):
             vals, txt = [], []
             for c in cuts:
@@ -249,21 +248,23 @@ def grouped_grid(settings, title, filename, note, ylim=None):
                         label=label, color=color, hatch=hatch, edgecolor="black", linewidth=0.5)
             for b, t in zip(bs, txt):
                 ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.6, t,
-                        ha="center", va="bottom", fontsize=6.4)
+                        ha="center", va="bottom", fontsize=5.8)
             stats_dump.setdefault(dom, {})[label] = {
-                str(c): {"hits": getter(dom, c)["hits"], "n": getter(dom, c).get("n", getter(dom, c).get("candidate_gaps_scored", 0)),
-                         "lenient_pct": round(100 * getter(dom, c)["hit_rate"], 2)}
+                str(c): {"hits": getter(dom, c)["hits"],
+                         "n": getter(dom, c).get("n", getter(dom, c).get("candidate_gaps_scored", 0)),
+                         "hit_rate_pct": round(100 * getter(dom, c)["hit_rate"], 2),
+                         "ci95": getter(dom, c).get("ci95")}
                 for c in cuts
             }
         ax.set_xticks(x, [str(c) for c in cuts])
-        ax.set_ylabel("Lenient Hit Rate (%)")
-        ax.set_title(f"{dom} — Lenient Co-Mention")
+        ax.set_ylabel("Co-Mention Hit Rate (%)")
+        ax.set_title(f"{dom} — Post-Cutoff Co-Mention")
         ax.grid(axis="y", alpha=0.25)
         if ylim:
             ax.set_ylim(*ylim)
         if col == 0:
             ax.legend(fontsize=7.6, ncol=2, loc="upper right")
-    fig.subplots_adjust(wspace=0.18)
+    fig.subplots_adjust(wspace=0.16)
     fig.suptitle(title, fontsize=13.5, y=1.01)
     fig.text(0.5, -0.05, note, ha="center", va="top", fontsize=7.6)
     save(fig, filename)
@@ -271,49 +272,51 @@ def grouped_grid(settings, title, filename, note, ylim=None):
 
 
 # ---------------------------------------------------------------------------
-# Figure 5 - fused alpha=0.5 vs semantic-only, structural-only & random (lenient)
+# Figure 5 - fused alpha=0.5 vs semantic-only, structural-only, token-overlap & random
 # ---------------------------------------------------------------------------
 def build_fig5():
     settings = [
         ("Semantic-only (α=0)", lambda d, c: c5_setting(d, c, "semantic_only"), "#2b6cb0", ""),
-        ("Fused α=0.5", lambda d, c: c5_setting(d, c, "0.5"), "#3182ce", ""),
+        ("Fused α=0.5", lambda d, c: c5_setting(d, c, "0.5"), "#63b3ed", ""),
+        ("Token-overlap (lexical)", lambda d, c: c5_setting(d, c, "token_overlap"), "#805ad5", ".."),
         ("Structural-only (α=1)", lambda d, c: c5_setting(d, c, "structural_only"), "#ed8936", "//"),
         ("Random baseline", lambda d, c: c5_setting(d, c, "random_baseline"), "#a0aec0", "\\\\"),
     ]
     DATA["fig5"] = grouped_grid(
         settings,
-        "Figure 5 — Lenient Hit Rate at α = 0.5 vs Ablation Baselines",
+        "Figure 5 — Co-Mention Hit Rate at α = 0.5 vs Ablation Baselines",
         "fig5_hitrate_alpha05_baselines.png",
-        "Source: component5/output/ablation_{NLP,COVID}.json (lenient post-cutoff token co-mention, top-75 per setting).\n"
-        "Random baseline = 3-seed shuffle of α=0.5 candidate pool truncated to top-75.",
-        ylim=(0, 108),
+        "Source: component5/output/ablation_{NLP,COVID}.json (post-cutoff token co-mention, top-75 per deterministic ranker).\n"
+        "Token-overlap and Random baseline (10 seeds, 750 draws/cutoff) draw from each cutoff's filtered candidate pool.",
+        ylim=(0, 114),
+        figsize=(15.8, 5.4),
     )
 
 
 # ---------------------------------------------------------------------------
-# Figure 6 - velocity re-ranking (lenient)
+# Figure 6 - velocity re-ranking
 # ---------------------------------------------------------------------------
 def build_fig6():
     c6 = {dom: jload(f"{C6}/ablation_velocity_{dom}.json") for dom in ("NLP", "COVID")}
     settings = [
         ("Fused α=0", lambda d, c: c6[d][str(c)]["fused_only_alpha0"], "#2b6cb0", ""),
         ("Fused α=0.5", lambda d, c: c6[d][str(c)]["fusion_control_alpha05"], "#90cdf4", ""),
-        ("Velocity corrected", lambda d, c: c6[d][str(c)]["velocity_corrected"], "#38a169", ""),
-        ("Velocity legacy", lambda d, c: c6[d][str(c)].get("velocity_legacy", {"hit_rate": 0.0, "hits": 0, "candidate_gaps_scored": 0}), "#d69e2e", "//"),
+        ("Velocity re-ranked", lambda d, c: c6[d][str(c)]["velocity_corrected"], "#38a169", ""),
         ("Random baseline", lambda d, c: c6[d][str(c)]["random_baseline"], "#a0aec0", "\\\\"),
     ]
     DATA["fig6"] = grouped_grid(
         settings,
-        "Figure 6 — Mention/Citation-Velocity Re-Ranking vs Fused Ranking (Lenient)",
+        "Figure 6 — Velocity Re-Ranking vs Fused Ranking",
         "fig6_velocity_reranking.png",
-        "Source: component6/output/ablation_velocity_{NLP,COVID}.json (lenient post-cutoff co-mention, top-75 per setting).\n"
-        "Corrected velocity = rolling cutoff-local W(c)=[c-2,c], K=3, P95-clamped priority; legacy = fixed 2022–2024 endpoint.",
-        ylim=(0, 108),
+        "Source: component6/output/ablation_velocity_{NLP,COVID}.json (post-cutoff co-mention, top-75 per ranker).\n"
+        "Velocity re-ranked = rolling cutoff-local W(c)=[c-2,c], K=3, P95-clamped priority over α=0; random = 10-seed draw (750/cutoff).",
+        ylim=(0, 114),
+        figsize=(14.6, 5.2),
     )
 
 
 # ---------------------------------------------------------------------------
-# Figure 7 - alpha heatmap (lenient)
+# Figure 7 - alpha heatmap
 # ---------------------------------------------------------------------------
 def build_fig7():
     alphas = ["0.0", "0.25", "0.5", "0.75", "1.0"]
@@ -334,24 +337,24 @@ def build_fig7():
                 ax.text(j, i, f"{pct(s['hit_rate'])}%\n({s['hits']}/{n_scored})",
                         ha="center", va="center", fontsize=8.5,
                         color="white" if mat[i, j] > 55 else "#1a202c")
-        ax.set_title(f"{dom} — Lenient Co-Mention")
+        ax.set_title(f"{dom} — Post-Cutoff Co-Mention")
         ax.set_xlabel("Cutoff year")
         ax.set_ylabel("α (structural weight)")
         dump[dom] = {
             a: {str(c): {"hits": c5_setting(dom, c, a)["hits"],
                          "n": c5_setting(dom, c, a).get("n", c5_setting(dom, c, a).get("candidate_gaps_scored", 0)),
-                         "lenient_pct": round(100 * c5_setting(dom, c, a)["hit_rate"], 2)}
+                         "hit_rate_pct": round(100 * c5_setting(dom, c, a)["hit_rate"], 2)}
                 for c in cuts}
             for a in alphas
         }
-    fig.colorbar(im, ax=axes, fraction=0.025, pad=0.03, label="lenient hit rate %")
+    fig.colorbar(im, ax=axes, fraction=0.025, pad=0.03, label="Co-mention hit rate (%)")
     fig.subplots_adjust(wspace=0.22, right=0.87)
-    fig.suptitle("Figure 7 — Lenient Hit Rate (%) by Fusion Weight α Across Cutoffs",
+    fig.suptitle("Figure 7 — Co-Mention Hit Rate (%) by Fusion Weight α Across Cutoffs",
                  fontsize=13.5, y=1.01)
     fig.text(
         0.47, -0.05,
         "Source: component5/output/ablation_{NLP,COVID}.json, top-75 per cell. "
-        "Lenient post-cutoff co-mention; α=0 = SPECTER-only (semantic), α=1 = Node2Vec-only (structural).",
+        "Post-cutoff co-mention; α=0 = SPECTER-only (semantic), α=1 = Node2Vec-only (structural).",
         ha="center", va="top", fontsize=7.8,
     )
     DATA["fig7"] = dump
@@ -359,7 +362,7 @@ def build_fig7():
 
 
 # ---------------------------------------------------------------------------
-# Figure 8 - alpha curves with random baseline (lenient)
+# Figure 8 - alpha curves with random baseline
 # ---------------------------------------------------------------------------
 def build_fig8():
     alpha_labels = ["0.0", "0.25", "0.5", "0.75", "1.0"]
@@ -387,8 +390,8 @@ def build_fig8():
                    label=f"random ≈{rand:.2f}%")
         ax.set_xticks(alphas, ["0", "0.25", "0.5", "0.75", "1"])
         ax.set_xlabel("α (structural weight)")
-        ax.set_ylabel("Lenient Hit Rate (%)")
-        ax.set_title(f"{dom} — Lenient Co-Mention")
+        ax.set_ylabel("Co-Mention Hit Rate (%)")
+        ax.set_title(f"{dom} — Post-Cutoff Co-Mention")
         ax.grid(alpha=0.25)
         ax.legend(fontsize=8.0, loc="upper right")
         ax.set_ylim(0, 108)
@@ -400,12 +403,12 @@ def build_fig8():
             },
         }
     fig.subplots_adjust(wspace=0.20)
-    fig.suptitle("Figure 8 — Lenient Hit Rate vs Fusion Weight α", fontsize=13.5, y=1.01)
+    fig.suptitle("Figure 8 — Co-Mention Hit Rate vs Fusion Weight α", fontsize=13.5, y=1.01)
     fig.text(
         0.5, -0.05,
-        "Source: component5/output/ablation_{NLP,COVID}.json (lenient post-cutoff co-mention). "
+        "Source: component5/output/ablation_{NLP,COVID}.json (post-cutoff co-mention). "
         "α=0 semantic-only; α=1 structural-only.\n"
-        "Dashed line = 3-seed random baseline averaged across cutoffs.",
+        "Dashed line = 10-seed random baseline (750 draws/cutoff) averaged across cutoffs.",
         ha="center", va="top", fontsize=7.8,
     )
     DATA["fig8"] = dump
@@ -425,16 +428,16 @@ def build_pdf():
         lines = [
             "",
             "Scope: active corpus (2,800 NLP / 1,200 COVID-19) with cutoff-local views,",
-            "lenient post-cutoff token co-mention hits (both entities' surface tokens",
+            "post-cutoff token co-mention hits (both entities' surface tokens",
             "co-occurring in a post-cutoff paper), and velocity re-ranking. Exact values",
             "are stored in figures/figure_data.json.",
             "",
             "Figure 3  Extraction backbones — SciBERT, RoBERTa & PubMedBERT (F1 & typed share)",
-            "Figure 4  Cumulative graph growth, cutoff-local leakage-free views",
-            "Figure 5  Lenient hit rate at α=0.5 vs ablation baselines",
-            "Figure 6  Lenient velocity re-ranking vs fused ranking",
-            "Figure 7  Lenient hit-rate heatmap over α × cutoff",
-            "Figure 8  Lenient hit rate vs α with random baseline",
+            "Figure 4  Cumulative graph growth, cutoff-local views",
+            "Figure 5  Co-mention hit rate at α=0.5 vs ablation baselines",
+            "Figure 6  Velocity re-ranking vs fused ranking",
+            "Figure 7  Co-mention hit-rate heatmap over α × cutoff",
+            "Figure 8  Co-mention hit rate vs α with random baseline",
         ]
         cover.text(0.08, 0.87, "\n".join(lines), fontsize=11.5, va="top", family="monospace")
         cover.patch.set_alpha(0.0)

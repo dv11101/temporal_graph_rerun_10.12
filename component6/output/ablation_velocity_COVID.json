@@ -6,6 +6,10 @@
       "misses": 6,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.92,
+      "ci95": [
+        0.8363,
+        0.9628
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Method_00032",
@@ -921,6 +925,10 @@
       "misses": 36,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.52,
+      "ci95": [
+        0.4087,
+        0.6293
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Method_00489",
@@ -1836,6 +1844,10 @@
       "misses": 30,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.6,
+      "ci95": [
+        0.4869,
+        0.7034
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Other_00241",
@@ -2983,127 +2995,222 @@
       "note": "no gaps available"
     },
     "random_baseline": {
-      "n": 75.0,
-      "hits": 11.67,
-      "misses": 63.33,
-      "candidate_gaps_scored": 75.0,
-      "hit_rate": 0.1556,
+      "n": 750,
+      "hits": 175,
+      "misses": 575,
+      "candidate_gaps_scored": 750,
+      "hit_rate": 0.2333,
+      "ci95": [
+        0.2045,
+        0.2649
+      ],
       "per_seed_hit_rates": [
-        0.1333,
+        0.2267,
         0.1867,
-        0.1467
+        0.2667,
+        0.2,
+        0.2533,
+        0.3067,
+        0.1733,
+        0.2667,
+        0.2267,
+        0.2267
       ],
       "top_hits": [
         {
-          "entity_a": "canon_Other_01218",
-          "entity_b": "canon_Task_00347",
+          "entity_a": "canon_Method_00276",
+          "entity_b": "canon_Task_00043",
           "materialized_post_cutoff": true,
-          "surface_form_a": "genome variants",
-          "surface_form_b": "identification of somatic mutations",
-          "structural_score": 0.933964,
-          "semantic_score": 0.903351,
-          "fused_score": 0.918658
+          "surface_form_a": "convolutional neural networks (CNNs",
+          "surface_form_b": "Salient Object Detection",
+          "structural_score": 0.979124,
+          "semantic_score": 0.820288,
+          "fused_score": 0.899706
         },
         {
-          "entity_a": "canon_Method_00871",
+          "entity_a": "canon_Method_00635",
+          "entity_b": "canon_Method_00974",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "dynamical modeling",
+          "surface_form_b": "time-series analysis",
+          "structural_score": 0.883524,
+          "semantic_score": 0.913544,
+          "fused_score": 0.898534
+        },
+        {
+          "entity_a": "canon_Method_00888",
+          "entity_b": "canon_Method_00900",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "molecular dynamics analyses",
+          "surface_form_b": "long term molecular dynamics (MD) simulations",
+          "structural_score": 0.931157,
+          "semantic_score": 0.913226,
+          "fused_score": 0.922192
+        },
+        {
+          "entity_a": "canon_Method_00844",
           "entity_b": "canon_Other_01345",
           "materialized_post_cutoff": true,
-          "surface_form_a": "automated information extraction tools",
+          "surface_form_a": "weekly review and reporting system",
           "surface_form_b": "fact-checking",
-          "structural_score": 0.934474,
-          "semantic_score": 0.861622,
-          "fused_score": 0.898048
+          "structural_score": 0.961407,
+          "semantic_score": 0.884763,
+          "fused_score": 0.923085
         },
         {
-          "entity_a": "canon_Material_00249",
-          "entity_b": "canon_Material_00350",
+          "entity_a": "canon_Method_00643",
+          "entity_b": "canon_Other_01060",
           "materialized_post_cutoff": true,
-          "surface_form_a": "COVID-19 tweets",
-          "surface_form_b": "news",
-          "structural_score": 0.953346,
-          "semantic_score": 0.876055,
-          "fused_score": 0.914701
+          "surface_form_a": "susceptible–exposed–infectious–recovered transmission model",
+          "surface_form_b": "disease transmission coefficients",
+          "structural_score": 0.951793,
+          "semantic_score": 0.879066,
+          "fused_score": 0.91543
         },
         {
-          "entity_a": "canon_Method_00124",
-          "entity_b": "canon_Other_00874",
+          "entity_a": "canon_Method_00725",
+          "entity_b": "canon_Other_01038",
           "materialized_post_cutoff": true,
-          "surface_form_a": "viral WGS",
-          "surface_form_b": "Viral Pathogen Community",
-          "structural_score": 0.932196,
-          "semantic_score": 0.865023,
-          "fused_score": 0.89861
+          "surface_form_a": "CNN models",
+          "surface_form_b": "short",
+          "structural_score": 0.967194,
+          "semantic_score": 0.877588,
+          "fused_score": 0.922391
         },
         {
-          "entity_a": "canon_Method_00786",
-          "entity_b": "canon_Method_00789",
+          "entity_a": "canon_Task_00185",
+          "entity_b": "canon_Task_00401",
           "materialized_post_cutoff": true,
-          "surface_form_a": "multivariable logistic regression",
-          "surface_form_b": "stratified analysis",
-          "structural_score": 0.933944,
-          "semantic_score": 0.887422,
-          "fused_score": 0.910683
+          "surface_form_a": "national integration",
+          "surface_form_b": "Regional COVID-19 Dynamics",
+          "structural_score": 0.937623,
+          "semantic_score": 0.860124,
+          "fused_score": 0.898873
         },
         {
-          "entity_a": "canon_Other_00284",
-          "entity_b": "canon_Other_00286",
+          "entity_a": "canon_Method_00441",
+          "entity_b": "canon_Other_00754",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Digitalhealth influencers",
-          "surface_form_b": "disease-prevention content",
-          "structural_score": 0.96589,
-          "semantic_score": 0.830886,
-          "fused_score": 0.898388
+          "surface_form_a": "partial recovery criteria",
+          "surface_form_b": "Global Structure and",
+          "structural_score": 0.946395,
+          "semantic_score": 0.887152,
+          "fused_score": 0.916774
         },
         {
-          "entity_a": "canon_Material_00279",
-          "entity_b": "canon_Method_01017",
+          "entity_a": "canon_Method_00295",
+          "entity_b": "canon_Task_00360",
           "materialized_post_cutoff": true,
-          "surface_form_a": "structured and unstructured data sources",
-          "surface_form_b": "Text Mining Approach",
-          "structural_score": 0.975013,
-          "semantic_score": 0.874642,
-          "fused_score": 0.924828
+          "surface_form_a": "molecular and serological diagnostic tests",
+          "surface_form_b": "molecular epidemiology",
+          "structural_score": 0.918275,
+          "semantic_score": 0.899845,
+          "fused_score": 0.90906
         },
         {
-          "entity_a": "canon_Other_00487",
-          "entity_b": "canon_Task_00325",
+          "entity_a": "canon_Method_00687",
+          "entity_b": "canon_Method_00702",
           "materialized_post_cutoff": true,
-          "surface_form_a": "internet network",
-          "surface_form_b": "data sharing",
-          "structural_score": 0.947051,
-          "semantic_score": 0.849019,
-          "fused_score": 0.898035
+          "surface_form_a": "phenomenological models",
+          "surface_form_b": "model-informed approach",
+          "structural_score": 0.932032,
+          "semantic_score": 0.880992,
+          "fused_score": 0.906512
         },
         {
-          "entity_a": "canon_Method_00373",
-          "entity_b": "canon_Method_00520",
+          "entity_a": "canon_Method_00524",
+          "entity_b": "canon_Task_00306",
           "materialized_post_cutoff": true,
-          "surface_form_a": "unsupervised clustering approaches",
-          "surface_form_b": "manifold and feature space transforms",
-          "structural_score": 0.966799,
-          "semantic_score": 0.865741,
-          "fused_score": 0.91627
+          "surface_form_a": "Cloud-Based Machine Learning Models",
+          "surface_form_b": "machine learning applications",
+          "structural_score": 0.971504,
+          "semantic_score": 0.901127,
+          "fused_score": 0.936316
         },
         {
-          "entity_a": "canon_Method_00733",
+          "entity_a": "canon_Material_00056",
+          "entity_b": "canon_Other_00314",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "online content",
+          "surface_form_b": "emotional information",
+          "structural_score": 0.981929,
+          "semantic_score": 0.838665,
+          "fused_score": 0.910297
+        },
+        {
+          "entity_a": "canon_Other_01361",
+          "entity_b": "canon_Other_01422",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "social norms",
+          "surface_form_b": "social and situational contexts",
+          "structural_score": 0.903922,
+          "semantic_score": 0.932229,
+          "fused_score": 0.918076
+        },
+        {
+          "entity_a": "canon_Method_00136",
+          "entity_b": "canon_Other_01406",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "disinformation",
+          "surface_form_b": "social cohesion",
+          "structural_score": 0.960632,
+          "semantic_score": 0.860017,
+          "fused_score": 0.910324
+        },
+        {
+          "entity_a": "canon_Method_00820",
           "entity_b": "canon_Method_00887",
           "materialized_post_cutoff": true,
-          "surface_form_a": "pre-processing",
+          "surface_form_a": "Supervised Machine Learning Models",
           "surface_form_b": "machine learning strategy",
-          "structural_score": 0.973586,
-          "semantic_score": 0.871095,
-          "fused_score": 0.922341
+          "structural_score": 0.967501,
+          "semantic_score": 0.965761,
+          "fused_score": 0.966631
+        },
+        {
+          "entity_a": "canon_Other_01380",
+          "entity_b": "canon_Task_00070",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "medical interventions",
+          "surface_form_b": "public health communication",
+          "structural_score": 0.933284,
+          "semantic_score": 0.868236,
+          "fused_score": 0.90076
+        },
+        {
+          "entity_a": "canon_Material_00214",
+          "entity_b": "canon_Metric_00059",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "single-cell DNA sequencing data",
+          "surface_form_b": "sequencing accuracy",
+          "structural_score": 0.920622,
+          "semantic_score": 0.905036,
+          "fused_score": 0.912829
         }
       ],
       "seeds": [
-        42,
-        123,
-        456
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
       ],
-      "note": "mean over 3 random draws of 75 from candidate pool",
-      "elapsed_seconds": 0.11,
+      "note": "pooled over 10 random draws of 75 from candidate pool",
+      "elapsed_seconds": 0.44,
       "setting": "random_baseline",
       "pool": "E:\\CAP\\Temporal-graph\\component5\\output\\gaps\\COVID_2020_candidates.json"
+    },
+    "mcnemar_vel_vs_fused0": {
+      "n_shared": 7,
+      "b": 0,
+      "c": 0,
+      "chi2": 0.0,
+      "p_value": 1.0
     }
   },
   "2021": {
@@ -3113,6 +3220,10 @@
       "misses": 6,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.92,
+      "ci95": [
+        0.8363,
+        0.9628
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Method_00040",
@@ -4028,6 +4139,10 @@
       "misses": 38,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.4933,
+      "ci95": [
+        0.3833,
+        0.604
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Method_00593",
@@ -4943,6 +5058,10 @@
       "misses": 12,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.84,
+      "ci95": [
+        0.7408,
+        0.906
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Method_00166",
@@ -6072,7 +6191,7 @@
           "priority": 65.654148
         }
       ],
-      "elapsed_seconds": 0.0,
+      "elapsed_seconds": 0.01,
       "setting": "velocity_corrected",
       "alpha": 0.0,
       "pool": "E:\\CAP\\Temporal-graph\\component6\\output\\reranked\\COVID_2021_alpha0.json"
@@ -6090,137 +6209,252 @@
       "note": "no gaps available"
     },
     "random_baseline": {
-      "n": 75.0,
-      "hits": 16.67,
-      "misses": 58.33,
-      "candidate_gaps_scored": 75.0,
-      "hit_rate": 0.2222,
+      "n": 750,
+      "hits": 161,
+      "misses": 589,
+      "candidate_gaps_scored": 750,
+      "hit_rate": 0.2147,
+      "ci95": [
+        0.1868,
+        0.2455
+      ],
       "per_seed_hit_rates": [
-        0.1467,
-        0.2533,
-        0.2667
+        0.2667,
+        0.2667,
+        0.2133,
+        0.16,
+        0.2,
+        0.28,
+        0.2,
+        0.1867,
+        0.2267,
+        0.1467
       ],
       "top_hits": [
         {
-          "entity_a": "canon_Method_00495",
-          "entity_b": "canon_Other_00725",
+          "entity_a": "canon_Method_00112",
+          "entity_b": "canon_Task_00603",
           "materialized_post_cutoff": true,
-          "surface_form_a": "SEM linear structure model analysis",
-          "surface_form_b": "social and environmental impacts",
-          "structural_score": 0.960891,
-          "semantic_score": 0.874798,
-          "fused_score": 0.917844
+          "surface_form_a": "deep neural networks",
+          "surface_form_b": "image-level prediction",
+          "structural_score": 0.959285,
+          "semantic_score": 0.859068,
+          "fused_score": 0.909177
         },
         {
-          "entity_a": "canon_Method_00232",
-          "entity_b": "canon_Other_01840",
+          "entity_a": "canon_Other_00845",
+          "entity_b": "canon_Other_01061",
           "materialized_post_cutoff": true,
-          "surface_form_a": "mRNA vaccination",
-          "surface_form_b": "vaccination rollout speeds",
-          "structural_score": 0.956252,
-          "semantic_score": 0.859947,
-          "fused_score": 0.9081
+          "surface_form_a": "Global Structure and",
+          "surface_form_b": "network structure",
+          "structural_score": 0.929332,
+          "semantic_score": 0.891128,
+          "fused_score": 0.91023
         },
         {
-          "entity_a": "canon_Material_00329",
-          "entity_b": "canon_Method_00510",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "large corpora",
-          "surface_form_b": "training models",
-          "structural_score": 0.914248,
-          "semantic_score": 0.92138,
-          "fused_score": 0.917814
-        },
-        {
-          "entity_a": "canon_Material_00073",
+          "entity_a": "canon_Method_00481",
           "entity_b": "canon_Method_01198",
           "materialized_post_cutoff": true,
-          "surface_form_a": "quantitative data",
+          "surface_form_a": "unsupervised clustering approaches",
           "surface_form_b": "partial rank correlation coefficients techniques",
-          "structural_score": 0.952808,
-          "semantic_score": 0.89915,
-          "fused_score": 0.925979
+          "structural_score": 0.966558,
+          "semantic_score": 0.860636,
+          "fused_score": 0.913597
         },
         {
-          "entity_a": "canon_Method_01185",
-          "entity_b": "canon_Other_01891",
+          "entity_a": "canon_Other_01330",
+          "entity_b": "canon_Other_01754",
           "materialized_post_cutoff": true,
-          "surface_form_a": "SEIRS dynamical model",
-          "surface_form_b": "social dynamics",
-          "structural_score": 0.96499,
-          "semantic_score": 0.867699,
-          "fused_score": 0.916345
+          "surface_form_a": "medical/public health information",
+          "surface_form_b": "personal, societal and health system layers",
+          "structural_score": 0.97531,
+          "semantic_score": 0.874122,
+          "fused_score": 0.924716
         },
         {
-          "entity_a": "canon_Material_00465",
-          "entity_b": "canon_Method_00545",
+          "entity_a": "canon_Task_00049",
+          "entity_b": "canon_Task_00514",
           "materialized_post_cutoff": true,
-          "surface_form_a": "natural images",
-          "surface_form_b": "efficient algorithms",
-          "structural_score": 0.953735,
-          "semantic_score": 0.855049,
-          "fused_score": 0.904392
+          "surface_form_a": "healthcare systems",
+          "surface_form_b": "health awareness",
+          "structural_score": 0.925168,
+          "semantic_score": 0.907652,
+          "fused_score": 0.91641
         },
         {
-          "entity_a": "canon_Task_00128",
-          "entity_b": "canon_Task_00480",
+          "entity_a": "canon_Material_00130",
+          "entity_b": "canon_Other_00216",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Forecasting of COV",
-          "surface_form_b": "forecasting problems",
-          "structural_score": 0.933133,
-          "semantic_score": 0.915577,
-          "fused_score": 0.924355
+          "surface_form_a": "institutional reports",
+          "surface_form_b": "Social capital",
+          "structural_score": 0.968117,
+          "semantic_score": 0.871862,
+          "fused_score": 0.91999
         },
         {
-          "entity_a": "canon_Other_01492",
-          "entity_b": "canon_Task_00441",
+          "entity_a": "canon_Material_00333",
+          "entity_b": "canon_Material_00338",
           "materialized_post_cutoff": true,
-          "surface_form_a": "vaccine conspiracy",
-          "surface_form_b": "vaccine prioritization",
-          "structural_score": 0.890081,
-          "semantic_score": 0.932837,
-          "fused_score": 0.911459
+          "surface_form_a": "DrugBank database",
+          "surface_form_b": "GISAID database",
+          "structural_score": 0.969717,
+          "semantic_score": 0.839701,
+          "fused_score": 0.904709
         },
         {
-          "entity_a": "canon_Method_01044",
-          "entity_b": "canon_Method_01153",
+          "entity_a": "canon_Other_00386",
+          "entity_b": "canon_Other_01454",
           "materialized_post_cutoff": true,
-          "surface_form_a": "quantitative and qualitative methods",
-          "surface_form_b": "network analysis and visualization",
-          "structural_score": 0.988354,
-          "semantic_score": 0.844836,
-          "fused_score": 0.916595
+          "surface_form_a": "disease-prevention content",
+          "surface_form_b": "online health information",
+          "structural_score": 0.965579,
+          "semantic_score": 0.87354,
+          "fused_score": 0.919559
         },
         {
-          "entity_a": "canon_Task_00073",
-          "entity_b": "canon_Task_00305",
+          "entity_a": "canon_Material_00062",
+          "entity_b": "canon_Task_00241",
           "materialized_post_cutoff": true,
-          "surface_form_a": "genetic counseling student supervision",
-          "surface_form_b": "genetic counselor training",
-          "structural_score": 0.950955,
-          "semantic_score": 0.932005,
-          "fused_score": 0.94148
+          "surface_form_a": "Twitter Content",
+          "surface_form_b": "tweet",
+          "structural_score": 0.943471,
+          "semantic_score": 0.885424,
+          "fused_score": 0.914447
         },
         {
-          "entity_a": "canon_Material_00426",
-          "entity_b": "canon_Other_01580",
+          "entity_a": "canon_Method_00298",
+          "entity_b": "canon_Method_00486",
           "materialized_post_cutoff": true,
-          "surface_form_a": "aggregated and anonymized mobility data",
-          "surface_form_b": "mobility patterns",
-          "structural_score": 0.946171,
-          "semantic_score": 0.907247,
-          "fused_score": 0.926709
+          "surface_form_a": "prediction method",
+          "surface_form_b": "learning method",
+          "structural_score": 0.905596,
+          "semantic_score": 0.911181,
+          "fused_score": 0.908389
+        },
+        {
+          "entity_a": "canon_Material_00119",
+          "entity_b": "canon_Method_00781",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "text data",
+          "surface_form_b": "model selection",
+          "structural_score": 0.975432,
+          "semantic_score": 0.866915,
+          "fused_score": 0.921173
+        },
+        {
+          "entity_a": "canon_Method_00536",
+          "entity_b": "canon_Method_00748",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "rational models",
+          "surface_form_b": "predictive models",
+          "structural_score": 0.949776,
+          "semantic_score": 0.894824,
+          "fused_score": 0.9223
+        },
+        {
+          "entity_a": "canon_Material_00485",
+          "entity_b": "canon_Method_01313",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "COVID-19 literature",
+          "surface_form_b": "scientometric analysis",
+          "structural_score": 0.994719,
+          "semantic_score": 0.819052,
+          "fused_score": 0.906886
+        },
+        {
+          "entity_a": "canon_Task_00280",
+          "entity_b": "canon_Task_00284",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "Health Screening",
+          "surface_form_b": "medical science",
+          "structural_score": 0.903526,
+          "semantic_score": 0.909917,
+          "fused_score": 0.906721
+        },
+        {
+          "entity_a": "canon_Method_00281",
+          "entity_b": "canon_Other_00524",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "epidemic risk estimates",
+          "surface_form_b": "risk-taking",
+          "structural_score": 0.972154,
+          "semantic_score": 0.871211,
+          "fused_score": 0.921682
+        },
+        {
+          "entity_a": "canon_Material_00117",
+          "entity_b": "canon_Task_00284",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "medical images",
+          "surface_form_b": "medical science",
+          "structural_score": 0.940926,
+          "semantic_score": 0.883514,
+          "fused_score": 0.91222
+        },
+        {
+          "entity_a": "canon_Material_00119",
+          "entity_b": "canon_Task_00506",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "text data",
+          "surface_form_b": "health-related purposes",
+          "structural_score": 0.984642,
+          "semantic_score": 0.837719,
+          "fused_score": 0.91118
+        },
+        {
+          "entity_a": "canon_Other_00156",
+          "entity_b": "canon_Other_00187",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "misinformation tweets",
+          "surface_form_b": "hyperpartisan content",
+          "structural_score": 0.954949,
+          "semantic_score": 0.850085,
+          "fused_score": 0.902517
+        },
+        {
+          "entity_a": "canon_Method_01324",
+          "entity_b": "canon_Method_01417",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "Sentiment and content analysis",
+          "surface_form_b": "Public sentiment analysis",
+          "structural_score": 0.948691,
+          "semantic_score": 0.98148,
+          "fused_score": 0.965086
+        },
+        {
+          "entity_a": "canon_Task_00223",
+          "entity_b": "canon_Task_00627",
+          "materialized_post_cutoff": true,
+          "surface_form_a": "case management",
+          "surface_form_b": "health services management",
+          "structural_score": 0.933759,
+          "semantic_score": 0.887407,
+          "fused_score": 0.910583
         }
       ],
       "seeds": [
-        42,
-        123,
-        456
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
       ],
-      "note": "mean over 3 random draws of 75 from candidate pool",
-      "elapsed_seconds": 0.1,
+      "note": "pooled over 10 random draws of 75 from candidate pool",
+      "elapsed_seconds": 0.36,
       "setting": "random_baseline",
       "pool": "E:\\CAP\\Temporal-graph\\component5\\output\\gaps\\COVID_2021_candidates.json"
+    },
+    "mcnemar_vel_vs_fused0": {
+      "n_shared": 16,
+      "b": 0,
+      "c": 0,
+      "chi2": 0.0,
+      "p_value": 1.0
     }
   },
   "2022": {
@@ -6230,6 +6464,10 @@
       "misses": 7,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.9067,
+      "ci95": [
+        0.8197,
+        0.9541
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Method_01480",
@@ -7145,6 +7383,10 @@
       "misses": 45,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.4,
+      "ci95": [
+        0.2966,
+        0.5131
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Method_00695",
@@ -8060,6 +8302,10 @@
       "misses": 14,
       "candidate_gaps_scored": 75,
       "hit_rate": 0.8133,
+      "ci95": [
+        0.7107,
+        0.8854
+      ],
       "top_hits": [
         {
           "entity_a": "canon_Method_02025",
@@ -9189,7 +9435,7 @@
           "priority": 25.036206
         }
       ],
-      "elapsed_seconds": 0.0,
+      "elapsed_seconds": 0.01,
       "setting": "velocity_corrected",
       "alpha": 0.0,
       "pool": "E:\\CAP\\Temporal-graph\\component6\\output\\reranked\\COVID_2022_alpha0.json"
@@ -9207,147 +9453,132 @@
       "note": "no gaps available"
     },
     "random_baseline": {
-      "n": 75.0,
-      "hits": 16.0,
-      "misses": 59.0,
-      "candidate_gaps_scored": 75.0,
-      "hit_rate": 0.2133,
+      "n": 750,
+      "hits": 154,
+      "misses": 596,
+      "candidate_gaps_scored": 750,
+      "hit_rate": 0.2053,
+      "ci95": [
+        0.178,
+        0.2357
+      ],
       "per_seed_hit_rates": [
+        0.1067,
+        0.2,
+        0.2533,
+        0.2667,
         0.16,
+        0.2667,
         0.1733,
-        0.3067
+        0.1733,
+        0.2267,
+        0.2267
       ],
       "top_hits": [
         {
-          "entity_a": "canon_Method_00959",
+          "entity_a": "canon_Method_00980",
           "entity_b": "canon_Method_01488",
           "materialized_post_cutoff": true,
-          "surface_form_a": "Deep Learning and Radiomics",
+          "surface_form_a": "deep-learning-based computer vision methods",
           "surface_form_b": "machine learning and deep learning algorithms",
-          "structural_score": 0.940963,
-          "semantic_score": 0.896446,
-          "fused_score": 0.918705
+          "structural_score": 0.911792,
+          "semantic_score": 0.916026,
+          "fused_score": 0.913909
         },
         {
-          "entity_a": "canon_Other_02267",
-          "entity_b": "canon_Task_00205",
+          "entity_a": "canon_Material_00124",
+          "entity_b": "canon_Task_00213",
           "materialized_post_cutoff": true,
-          "surface_form_a": "real-time environments",
-          "surface_form_b": "real-time monitoring",
-          "structural_score": 0.860589,
-          "semantic_score": 0.950577,
-          "fused_score": 0.905583
+          "surface_form_a": "clinical data",
+          "surface_form_b": "global quality care optimizing care delivery",
+          "structural_score": 0.965648,
+          "semantic_score": 0.853345,
+          "fused_score": 0.909496
         },
         {
-          "entity_a": "canon_Material_00320",
-          "entity_b": "canon_Material_00413",
+          "entity_a": "canon_Material_00421",
+          "entity_b": "canon_Method_00631",
           "materialized_post_cutoff": true,
-          "surface_form_a": "social media companies",
-          "surface_form_b": "social-media posts",
-          "structural_score": 0.858492,
-          "semantic_score": 0.953505,
-          "fused_score": 0.905999
+          "surface_form_a": "immunization related content",
+          "surface_form_b": "BCG vaccination",
+          "structural_score": 0.936331,
+          "semantic_score": 0.876202,
+          "fused_score": 0.906267
         },
         {
-          "entity_a": "canon_Material_00647",
-          "entity_b": "canon_Method_01776",
+          "entity_a": "canon_Material_00676",
+          "entity_b": "canon_Material_00680",
           "materialized_post_cutoff": true,
-          "surface_form_a": "multiclass pneumonia-type chest X-rays",
-          "surface_form_b": "imaging-based diagnostic methods",
-          "structural_score": 0.984118,
-          "semantic_score": 0.8579,
-          "fused_score": 0.921009
+          "surface_form_a": "geotagged tweets",
+          "surface_form_b": "Twitter social media discussions",
+          "structural_score": 0.975368,
+          "semantic_score": 0.900964,
+          "fused_score": 0.938166
         },
         {
-          "entity_a": "canon_Method_00331",
-          "entity_b": "canon_Other_00713",
+          "entity_a": "canon_Method_00111",
+          "entity_b": "canon_Task_00371",
           "materialized_post_cutoff": true,
-          "surface_form_a": "temporal contact graph",
-          "surface_form_b": "localized contact",
-          "structural_score": 0.961835,
-          "semantic_score": 0.871848,
-          "fused_score": 0.916841
+          "surface_form_a": "data augmentation methods",
+          "surface_form_b": "machine learning applications",
+          "structural_score": 0.931169,
+          "semantic_score": 0.899784,
+          "fused_score": 0.915477
         },
         {
-          "entity_a": "canon_Method_01897",
-          "entity_b": "canon_Task_00826",
+          "entity_a": "canon_Method_00406",
+          "entity_b": "canon_Method_01145",
           "materialized_post_cutoff": true,
-          "surface_form_a": "sentiment analysis mechanism",
-          "surface_form_b": "social media-based COVID-19 investigations",
-          "structural_score": 0.951025,
-          "semantic_score": 0.884589,
-          "fused_score": 0.917807
+          "surface_form_a": "prediction method",
+          "surface_form_b": "Machine Learning Framework",
+          "structural_score": 0.932318,
+          "semantic_score": 0.930555,
+          "fused_score": 0.931437
         },
         {
-          "entity_a": "canon_Method_00333",
-          "entity_b": "canon_Method_00612",
+          "entity_a": "canon_Material_00415",
+          "entity_b": "canon_Material_00686",
           "materialized_post_cutoff": true,
-          "surface_form_a": "machine learning deployment workflow",
-          "surface_form_b": "training models",
-          "structural_score": 0.969571,
-          "semantic_score": 0.841994,
-          "fused_score": 0.905782
+          "surface_form_a": "viral Twitter and Sina Weibo posts",
+          "surface_form_b": "Social Media Users",
+          "structural_score": 0.930827,
+          "semantic_score": 0.893394,
+          "fused_score": 0.912111
         },
         {
-          "entity_a": "canon_Other_01157",
-          "entity_b": "canon_Other_01741",
+          "entity_a": "canon_Method_00843",
+          "entity_b": "canon_Method_01247",
           "materialized_post_cutoff": true,
-          "surface_form_a": "network structure",
-          "surface_form_b": "collaboration network",
-          "structural_score": 0.963733,
-          "semantic_score": 0.920484,
-          "fused_score": 0.942109
-        },
-        {
-          "entity_a": "canon_Other_02182",
-          "entity_b": "canon_Task_00542",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "pandemic-",
-          "surface_form_b": "anti-vaccination efforts",
-          "structural_score": 0.918591,
-          "semantic_score": 0.908429,
-          "fused_score": 0.91351
-        },
-        {
-          "entity_a": "canon_Material_00149",
-          "entity_b": "canon_Material_00600",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "real news",
-          "surface_form_b": "news pool",
-          "structural_score": 0.947153,
-          "semantic_score": 0.948478,
-          "fused_score": 0.947816
-        },
-        {
-          "entity_a": "canon_Task_00325",
-          "entity_b": "canon_Task_00643",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "primary health care",
-          "surface_form_b": "health services management",
-          "structural_score": 0.897149,
-          "semantic_score": 0.9305,
-          "fused_score": 0.913825
-        },
-        {
-          "entity_a": "canon_Metric_00056",
-          "entity_b": "canon_Other_02019",
-          "materialized_post_cutoff": true,
-          "surface_form_a": "virus reproduction number",
-          "surface_form_b": "viral concentrations",
-          "structural_score": 0.959141,
-          "semantic_score": 0.880135,
-          "fused_score": 0.919638
+          "surface_form_a": "age-structured mathematical model",
+          "surface_form_b": "age-, risk- and region-structured transmission model",
+          "structural_score": 0.948602,
+          "semantic_score": 0.880972,
+          "fused_score": 0.914787
         }
       ],
       "seeds": [
-        42,
-        123,
-        456
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
       ],
-      "note": "mean over 3 random draws of 75 from candidate pool",
-      "elapsed_seconds": 0.08,
+      "note": "pooled over 10 random draws of 75 from candidate pool",
+      "elapsed_seconds": 0.33,
       "setting": "random_baseline",
       "pool": "E:\\CAP\\Temporal-graph\\component5\\output\\gaps\\COVID_2022_candidates.json"
+    },
+    "mcnemar_vel_vs_fused0": {
+      "n_shared": 13,
+      "b": 0,
+      "c": 0,
+      "chi2": 0.0,
+      "p_value": 1.0
     }
   },
   "_metadata": {
@@ -9356,9 +9587,16 @@
     "primary_metric": "lenient_co_mention",
     "top_k": 75,
     "seeds": [
-      42,
-      123,
-      456
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
     ],
     "headline_alpha": 0.0,
     "fusion_control": 0.5,
@@ -9381,7 +9619,7 @@
       2021,
       2022
     ],
-    "generated_at": "2026-12-08T23:03:13",
-    "seconds": 12.597
+    "generated_at": "2026-12-11T23:18:28",
+    "seconds": 16.961
   }
 }

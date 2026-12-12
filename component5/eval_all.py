@@ -57,6 +57,8 @@ def evaluate_unit(domain: str, cutoff: int, view: Any) -> dict[str, Any]:
         row["pool"] = str(common.gap_path(domain, cutoff, float(k)))
         settings[k] = row
     for k, v in cr["ablations"].items():
+        if k not in SETTING_ORDER:
+            continue
         row = dict(v)
         row["setting"] = k
         if k == "structural_only":
@@ -64,9 +66,12 @@ def evaluate_unit(domain: str, cutoff: int, view: Any) -> dict[str, Any]:
         elif k == "semantic_only":
             row["pool"] = str(common.gap_path(domain, cutoff, 0.0))
         else:
-            row["pool"] = str(common.gap_path(domain, cutoff, 0.5))
+            row["pool"] = str(common.candidate_path(domain, cutoff))
         settings[k] = row
-    return {"settings": settings}
+    paired_tests = {
+        k: v for k, v in cr["ablations"].items() if k.startswith("mcnemar_")
+    }
+    return {"settings": settings, "paired_tests": paired_tests}
 
 
 def write_statistics_md(payload: dict[str, Any], path: Path) -> None:
@@ -90,8 +95,8 @@ def write_statistics_md(payload: dict[str, Any], path: Path) -> None:
                 "",
                 f"## {domain} — cutoff {cutoff}",
                 "",
-                "| Setting | Pool | Hit Rate (Lenient) | Hits / Scored |",
-                "|---|---|---:|---:|",
+                "| Setting | Pool | Hit Rate (Lenient) | 95% Wilson CI | Hits / Scored |",
+                "|---|---|---:|---:|---:|",
             ]
             settings = unit["settings"]
             best = max((r.get("hit_rate", 0.0) for r in settings.values()), default=0.0)
@@ -102,11 +107,21 @@ def write_statistics_md(payload: dict[str, Any], path: Path) -> None:
                 cell = f"{r['hit_rate']:.1%}"
                 if r.get("hit_rate") == best and best > 0:
                     cell = f"**{cell}**"
+                ci = r.get("ci95")
+                ci_txt = f"[{ci[0]:.1%}, {ci[1]:.1%}]" if ci else "—"
                 pool_name = Path(r.get("pool", "")).name
                 lines.append(
-                    f"| {name} | `{pool_name}` | {cell} | "
+                    f"| {name} | `{pool_name}` | {cell} | {ci_txt} | "
                     f"{r['hits']}/{r['candidate_gaps_scored']} |"
                 )
+            paired = unit.get("paired_tests", {})
+            if paired:
+                lines.append("")
+                for pname, pv in paired.items():
+                    lines.append(
+                        f"- `{pname}`: n_shared={pv['n_shared']}, "
+                        f"b={pv['b']}, c={pv['c']}, p={pv['p_value']}"
+                    )
             lines.append("")
 
     path.write_text("\n".join(lines), encoding="utf-8")

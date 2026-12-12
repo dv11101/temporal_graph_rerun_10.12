@@ -118,68 +118,145 @@
         "2021": {
           "hits": 68,
           "n": 75,
-          "lenient_pct": 90.67
+          "hit_rate_pct": 90.67,
+          "ci95": [
+            0.8197,
+            0.9541
+          ]
         },
         "2022": {
           "hits": 66,
           "n": 75,
-          "lenient_pct": 88.0
+          "hit_rate_pct": 88.0,
+          "ci95": [
+            0.7874,
+            0.9356
+          ]
         },
         "2023": {
           "hits": 65,
           "n": 75,
-          "lenient_pct": 86.67
+          "hit_rate_pct": 86.67,
+          "ci95": [
+            0.7717,
+            0.9259
+          ]
         }
       },
       "Fused \u03b1=0.5": {
         "2021": {
           "hits": 60,
           "n": 75,
-          "lenient_pct": 80.0
+          "hit_rate_pct": 80.0,
+          "ci95": [
+            0.6959,
+            0.8749
+          ]
         },
         "2022": {
           "hits": 54,
           "n": 75,
-          "lenient_pct": 72.0
+          "hit_rate_pct": 72.0,
+          "ci95": [
+            0.6096,
+            0.809
+          ]
         },
         "2023": {
           "hits": 53,
           "n": 75,
-          "lenient_pct": 70.67
+          "hit_rate_pct": 70.67,
+          "ci95": [
+            0.5956,
+            0.7976
+          ]
+        }
+      },
+      "Token-overlap (lexical)": {
+        "2021": {
+          "hits": 69,
+          "n": 75,
+          "hit_rate_pct": 92.0,
+          "ci95": [
+            0.8363,
+            0.9628
+          ]
+        },
+        "2022": {
+          "hits": 64,
+          "n": 75,
+          "hit_rate_pct": 85.33,
+          "ci95": [
+            0.7562,
+            0.9161
+          ]
+        },
+        "2023": {
+          "hits": 57,
+          "n": 75,
+          "hit_rate_pct": 76.0,
+          "ci95": [
+            0.6522,
+            0.8425
+          ]
         }
       },
       "Structural-only (\u03b1=1)": {
         "2021": {
           "hits": 31,
           "n": 75,
-          "lenient_pct": 41.33
+          "hit_rate_pct": 41.33,
+          "ci95": [
+            0.3088,
+            0.5263
+          ]
         },
         "2022": {
           "hits": 31,
           "n": 75,
-          "lenient_pct": 41.33
+          "hit_rate_pct": 41.33,
+          "ci95": [
+            0.3088,
+            0.5263
+          ]
         },
         "2023": {
           "hits": 20,
           "n": 75,
-          "lenient_pct": 26.67
+          "hit_rate_pct": 26.67,
+          "ci95": [
+            0.1798,
+            0.3763
+          ]
         }
       },
       "Random baseline": {
         "2021": {
-          "hits": 57.33,
-          "n": 75.0,
-          "lenient_pct": 76.44
+          "hits": 343,
+          "n": 750,
+          "hit_rate_pct": 45.73,
+          "ci95": [
+            0.422,
+            0.4931
+          ]
         },
         "2022": {
-          "hits": 54.67,
-          "n": 75.0,
-          "lenient_pct": 72.89
+          "hits": 331,
+          "n": 750,
+          "hit_rate_pct": 44.13,
+          "ci95": [
+            0.4062,
+            0.4771
+          ]
         },
         "2023": {
-          "hits": 45.67,
-          "n": 75.0,
-          "lenient_pct": 60.89
+          "hits": 256,
+          "n": 750,
+          "hit_rate_pct": 34.13,
+          "ci95": [
+            0.3083,
+            0.376
+          ]
         }
       }
     },
@@ -188,68 +265,145 @@
         "2020": {
           "hits": 69,
           "n": 75,
-          "lenient_pct": 92.0
+          "hit_rate_pct": 92.0,
+          "ci95": [
+            0.8363,
+            0.9628
+          ]
         },
         "2021": {
           "hits": 69,
           "n": 75,
-          "lenient_pct": 92.0
+          "hit_rate_pct": 92.0,
+          "ci95": [
+            0.8363,
+            0.9628
+          ]
         },
         "2022": {
           "hits": 68,
           "n": 75,
-          "lenient_pct": 90.67
+          "hit_rate_pct": 90.67,
+          "ci95": [
+            0.8197,
+            0.9541
+          ]
         }
       },
       "Fused \u03b1=0.5": {
         "2020": {
           "hits": 39,
           "n": 75,
-          "lenient_pct": 52.0
+          "hit_rate_pct": 52.0,
+          "ci95": [
+            0.4087,
+            0.6293
+          ]
         },
         "2021": {
           "hits": 37,
           "n": 75,
-          "lenient_pct": 49.33
+          "hit_rate_pct": 49.33,
+          "ci95": [
+            0.3833,
+            0.604
+          ]
         },
         "2022": {
           "hits": 30,
           "n": 75,
-          "lenient_pct": 40.0
+          "hit_rate_pct": 40.0,
+          "ci95": [
+            0.2966,
+            0.5131
+          ]
+        }
+      },
+      "Token-overlap (lexical)": {
+        "2020": {
+          "hits": 70,
+          "n": 75,
+          "hit_rate_pct": 93.33,
+          "ci95": [
+            0.8532,
+            0.9712
+          ]
+        },
+        "2021": {
+          "hits": 65,
+          "n": 75,
+          "hit_rate_pct": 86.67,
+          "ci95": [
+            0.7717,
+            0.9259
+          ]
+        },
+        "2022": {
+          "hits": 65,
+          "n": 75,
+          "hit_rate_pct": 86.67,
+          "ci95": [
+            0.7717,
+            0.9259
+          ]
         }
       },
       "Structural-only (\u03b1=1)": {
         "2020": {
           "hits": 12,
           "n": 75,
-          "lenient_pct": 16.0
+          "hit_rate_pct": 16.0,
+          "ci95": [
+            0.094,
+            0.2592
+          ]
         },
         "2021": {
           "hits": 12,
           "n": 75,
-          "lenient_pct": 16.0
+          "hit_rate_pct": 16.0,
+          "ci95": [
+            0.094,
+            0.2592
+          ]
         },
         "2022": {
           "hits": 11,
           "n": 75,
-          "lenient_pct": 14.67
+          "hit_rate_pct": 14.67,
+          "ci95": [
+            0.0839,
+            0.2438
+          ]
         }
       },
       "Random baseline": {
         "2020": {
-          "hits": 24.33,
-          "n": 75.0,
-          "lenient_pct": 32.45
+          "hits": 175,
+          "n": 750,
+          "hit_rate_pct": 23.33,
+          "ci95": [
+            0.2045,
+            0.2649
+          ]
         },
         "2021": {
-          "hits": 25.33,
-          "n": 75.0,
-          "lenient_pct": 33.78
+          "hits": 161,
+          "n": 750,
+          "hit_rate_pct": 21.47,
+          "ci95": [
+            0.1868,
+            0.2455
+          ]
         },
         "2022": {
-          "hits": 26.33,
-          "n": 75.0,
-          "lenient_pct": 35.11
+          "hits": 154,
+          "n": 750,
+          "hit_rate_pct": 20.53,
+          "ci95": [
+            0.178,
+            0.2357
+          ]
         }
       }
     }
@@ -260,85 +414,116 @@
         "2021": {
           "hits": 68,
           "n": 75,
-          "lenient_pct": 90.67
+          "hit_rate_pct": 90.67,
+          "ci95": [
+            0.8197,
+            0.9541
+          ]
         },
         "2022": {
           "hits": 66,
           "n": 75,
-          "lenient_pct": 88.0
+          "hit_rate_pct": 88.0,
+          "ci95": [
+            0.7874,
+            0.9356
+          ]
         },
         "2023": {
           "hits": 65,
           "n": 75,
-          "lenient_pct": 86.67
+          "hit_rate_pct": 86.67,
+          "ci95": [
+            0.7717,
+            0.9259
+          ]
         }
       },
       "Fused \u03b1=0.5": {
         "2021": {
           "hits": 60,
           "n": 75,
-          "lenient_pct": 80.0
+          "hit_rate_pct": 80.0,
+          "ci95": [
+            0.6959,
+            0.8749
+          ]
         },
         "2022": {
           "hits": 54,
           "n": 75,
-          "lenient_pct": 72.0
+          "hit_rate_pct": 72.0,
+          "ci95": [
+            0.6096,
+            0.809
+          ]
         },
         "2023": {
           "hits": 53,
           "n": 75,
-          "lenient_pct": 70.67
+          "hit_rate_pct": 70.67,
+          "ci95": [
+            0.5956,
+            0.7976
+          ]
         }
       },
-      "Velocity corrected": {
+      "Velocity re-ranked": {
         "2021": {
           "hits": 66,
           "n": 75,
-          "lenient_pct": 88.0
+          "hit_rate_pct": 88.0,
+          "ci95": [
+            0.7874,
+            0.9356
+          ]
         },
         "2022": {
           "hits": 65,
           "n": 75,
-          "lenient_pct": 86.67
+          "hit_rate_pct": 86.67,
+          "ci95": [
+            0.7717,
+            0.9259
+          ]
         },
         "2023": {
           "hits": 58,
           "n": 75,
-          "lenient_pct": 77.33
-        }
-      },
-      "Velocity legacy": {
-        "2021": {
-          "hits": 0,
-          "n": 0,
-          "lenient_pct": 0.0
-        },
-        "2022": {
-          "hits": 0,
-          "n": 0,
-          "lenient_pct": 0.0
-        },
-        "2023": {
-          "hits": 0,
-          "n": 0,
-          "lenient_pct": 0.0
+          "hit_rate_pct": 77.33,
+          "ci95": [
+            0.6666,
+            0.8534
+          ]
         }
       },
       "Random baseline": {
         "2021": {
-          "hits": 34.0,
-          "n": 75.0,
-          "lenient_pct": 45.34
+          "hits": 343,
+          "n": 750,
+          "hit_rate_pct": 45.73,
+          "ci95": [
+            0.422,
+            0.4931
+          ]
         },
         "2022": {
-          "hits": 28.33,
-          "n": 75.0,
-          "lenient_pct": 37.78
+          "hits": 331,
+          "n": 750,
+          "hit_rate_pct": 44.13,
+          "ci95": [
+            0.4062,
+            0.4771
+          ]
         },
         "2023": {
-          "hits": 24.33,
-          "n": 75.0,
-          "lenient_pct": 32.44
+          "hits": 256,
+          "n": 750,
+          "hit_rate_pct": 34.13,
+          "ci95": [
+            0.3083,
+            0.376
+          ]
         }
       }
     },
@@ -347,85 +532,116 @@
         "2020": {
           "hits": 69,
           "n": 75,
-          "lenient_pct": 92.0
+          "hit_rate_pct": 92.0,
+          "ci95": [
+            0.8363,
+            0.9628
+          ]
         },
         "2021": {
           "hits": 69,
           "n": 75,
-          "lenient_pct": 92.0
+          "hit_rate_pct": 92.0,
+          "ci95": [
+            0.8363,
+            0.9628
+          ]
         },
         "2022": {
           "hits": 68,
           "n": 75,
-          "lenient_pct": 90.67
+          "hit_rate_pct": 90.67,
+          "ci95": [
+            0.8197,
+            0.9541
+          ]
         }
       },
       "Fused \u03b1=0.5": {
         "2020": {
           "hits": 39,
           "n": 75,
-          "lenient_pct": 52.0
+          "hit_rate_pct": 52.0,
+          "ci95": [
+            0.4087,
+            0.6293
+          ]
         },
         "2021": {
           "hits": 37,
           "n": 75,
-          "lenient_pct": 49.33
+          "hit_rate_pct": 49.33,
+          "ci95": [
+            0.3833,
+            0.604
+          ]
         },
         "2022": {
           "hits": 30,
           "n": 75,
-          "lenient_pct": 40.0
+          "hit_rate_pct": 40.0,
+          "ci95": [
+            0.2966,
+            0.5131
+          ]
         }
       },
-      "Velocity corrected": {
+      "Velocity re-ranked": {
         "2020": {
           "hits": 45,
           "n": 75,
-          "lenient_pct": 60.0
+          "hit_rate_pct": 60.0,
+          "ci95": [
+            0.4869,
+            0.7034
+          ]
         },
         "2021": {
           "hits": 63,
           "n": 75,
-          "lenient_pct": 84.0
+          "hit_rate_pct": 84.0,
+          "ci95": [
+            0.7408,
+            0.906
+          ]
         },
         "2022": {
           "hits": 61,
           "n": 75,
-          "lenient_pct": 81.33
-        }
-      },
-      "Velocity legacy": {
-        "2020": {
-          "hits": 0,
-          "n": 0,
-          "lenient_pct": 0.0
-        },
-        "2021": {
-          "hits": 0,
-          "n": 0,
-          "lenient_pct": 0.0
-        },
-        "2022": {
-          "hits": 0,
-          "n": 0,
-          "lenient_pct": 0.0
+          "hit_rate_pct": 81.33,
+          "ci95": [
+            0.7107,
+            0.8854
+          ]
         }
       },
       "Random baseline": {
         "2020": {
-          "hits": 11.67,
-          "n": 75.0,
-          "lenient_pct": 15.56
+          "hits": 175,
+          "n": 750,
+          "hit_rate_pct": 23.33,
+          "ci95": [
+            0.2045,
+            0.2649
+          ]
         },
         "2021": {
-          "hits": 16.67,
-          "n": 75.0,
-          "lenient_pct": 22.22
+          "hits": 161,
+          "n": 750,
+          "hit_rate_pct": 21.47,
+          "ci95": [
+            0.1868,
+            0.2455
+          ]
         },
         "2022": {
-          "hits": 16.0,
-          "n": 75.0,
-          "lenient_pct": 21.33
+          "hits": 154,
+          "n": 750,
+          "hit_rate_pct": 20.53,
+          "ci95": [
+            0.178,
+            0.2357
+          ]
         }
       }
     }
@@ -436,85 +652,85 @@
         "2021": {
           "hits": 68,
           "n": 75,
-          "lenient_pct": 90.67
+          "hit_rate_pct": 90.67
         },
         "2022": {
           "hits": 66,
           "n": 75,
-          "lenient_pct": 88.0
+          "hit_rate_pct": 88.0
         },
         "2023": {
           "hits": 65,
           "n": 75,
-          "lenient_pct": 86.67
+          "hit_rate_pct": 86.67
         }
       },
       "0.25": {
         "2021": {
           "hits": 60,
           "n": 75,
-          "lenient_pct": 80.0
+          "hit_rate_pct": 80.0
         },
         "2022": {
           "hits": 54,
           "n": 75,
-          "lenient_pct": 72.0
+          "hit_rate_pct": 72.0
         },
         "2023": {
           "hits": 51,
           "n": 75,
-          "lenient_pct": 68.0
+          "hit_rate_pct": 68.0
         }
       },
       "0.5": {
         "2021": {
           "hits": 60,
           "n": 75,
-          "lenient_pct": 80.0
+          "hit_rate_pct": 80.0
         },
         "2022": {
           "hits": 54,
           "n": 75,
-          "lenient_pct": 72.0
+          "hit_rate_pct": 72.0
         },
         "2023": {
           "hits": 53,
           "n": 75,
-          "lenient_pct": 70.67
+          "hit_rate_pct": 70.67
         }
       },
       "0.75": {
         "2021": {
           "hits": 53,
           "n": 75,
-          "lenient_pct": 70.67
+          "hit_rate_pct": 70.67
         },
         "2022": {
           "hits": 48,
           "n": 75,
-          "lenient_pct": 64.0
+          "hit_rate_pct": 64.0
         },
         "2023": {
           "hits": 43,
           "n": 75,
-          "lenient_pct": 57.33
+          "hit_rate_pct": 57.33
         }
       },
       "1.0": {
         "2021": {
           "hits": 31,
           "n": 75,
-          "lenient_pct": 41.33
+          "hit_rate_pct": 41.33
         },
         "2022": {
           "hits": 31,
           "n": 75,
-          "lenient_pct": 41.33
+          "hit_rate_pct": 41.33
         },
         "2023": {
           "hits": 20,
           "n": 75,
-          "lenient_pct": 26.67
+          "hit_rate_pct": 26.67
         }
       }
     },
@@ -523,92 +739,92 @@
         "2020": {
           "hits": 69,
           "n": 75,
-          "lenient_pct": 92.0
+          "hit_rate_pct": 92.0
         },
         "2021": {
           "hits": 69,
           "n": 75,
-          "lenient_pct": 92.0
+          "hit_rate_pct": 92.0
         },
         "2022": {
           "hits": 68,
           "n": 75,
-          "lenient_pct": 90.67
+          "hit_rate_pct": 90.67
         }
       },
       "0.25": {
         "2020": {
           "hits": 45,
           "n": 75,
-          "lenient_pct": 60.0
+          "hit_rate_pct": 60.0
         },
         "2021": {
           "hits": 40,
           "n": 75,
-          "lenient_pct": 53.33
+          "hit_rate_pct": 53.33
         },
         "2022": {
           "hits": 42,
           "n": 75,
-          "lenient_pct": 56.0
+          "hit_rate_pct": 56.0
         }
       },
       "0.5": {
         "2020": {
           "hits": 39,
           "n": 75,
-          "lenient_pct": 52.0
+          "hit_rate_pct": 52.0
         },
         "2021": {
           "hits": 37,
           "n": 75,
-          "lenient_pct": 49.33
+          "hit_rate_pct": 49.33
         },
         "2022": {
           "hits": 30,
           "n": 75,
-          "lenient_pct": 40.0
+          "hit_rate_pct": 40.0
         }
       },
       "0.75": {
         "2020": {
           "hits": 28,
           "n": 75,
-          "lenient_pct": 37.33
+          "hit_rate_pct": 37.33
         },
         "2021": {
           "hits": 28,
           "n": 75,
-          "lenient_pct": 37.33
+          "hit_rate_pct": 37.33
         },
         "2022": {
           "hits": 32,
           "n": 75,
-          "lenient_pct": 42.67
+          "hit_rate_pct": 42.67
         }
       },
       "1.0": {
         "2020": {
           "hits": 12,
           "n": 75,
-          "lenient_pct": 16.0
+          "hit_rate_pct": 16.0
         },
         "2021": {
           "hits": 12,
           "n": 75,
-          "lenient_pct": 16.0
+          "hit_rate_pct": 16.0
         },
         "2022": {
           "hits": 11,
           "n": 75,
-          "lenient_pct": 14.67
+          "hit_rate_pct": 14.67
         }
       }
     }
   },
   "fig8": {
     "NLP": {
-      "random_baseline_mean_pct": 70.07,
+      "random_baseline_mean_pct": 41.33,
       "cutoffs": {
         "2021": [
           90.67,
@@ -634,7 +850,7 @@
       }
     },
     "COVID": {
-      "random_baseline_mean_pct": 33.78,
+      "random_baseline_mean_pct": 21.78,
       "cutoffs": {
         "2020": [
           92.0,

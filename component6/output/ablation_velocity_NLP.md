@@ -7,7 +7,7 @@
 **Citation path:** mention-velocity (fallback; empty S2 cache)  
 **Velocity window (corrected):** W(c)=[c-2, c], K=3, mean-of-deltas  
 **Validation:** Post-cutoff co-mention check (lenient, OLDCODE methodology)  
-**Generated:** 2026-12-08T23:03:09  
+**Generated:** 2026-12-11T23:18:23  
 
 ## Hit Rate by Setting × Cutoff
 
@@ -17,7 +17,7 @@
 | fusion control alpha=0.5 (C5) | 80.0% (60/75) | 72.0% (54/75) | 70.7% (53/75) |
 | velocity corrected (C6 re-ranked) | 88.0% (66/75) | 86.7% (65/75) | 77.3% (58/75) |
 | velocity legacy (2022–2024 endpoint) | — | — | — |
-| random_baseline | 45.3% (34.0/75.0) | 37.8% (28.33/75.0) | 32.4% (24.33/75.0) |
+| random_baseline | 45.7% (343/750) | 44.1% (331/750) | 34.1% (256/750) |
 
 ## Top Velocity Gaps — Latest Cutoff 2023
 
@@ -37,5 +37,5 @@
 ## Notes
 
 - **Validation mode:** lenient post-cutoff co-mention (Eq. 18, matching OLDCODE).
-- **Random baseline** draws 75 pairs uniformly across seeds [42, 123, 456].
+- **Random baseline** draws 75 pairs uniformly across seeds [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].
 - **Bold cells** indicate the best hit rate for that cutoff.

@@ -4,20 +4,21 @@
 **Gap source:** `04_fuse_and_rank.py` (FAISS-ranked, top-75 per setting)  
 **Validation:** Post-cutoff co-mention check (lenient, OLDCODE methodology)  
 **Canonical source:** `E:\CAP\c2_full_bundle\c2_full_bundle\preprocessing\output`  
-**Generated:** 2026-12-08 22:40:50  
+**Generated:** 2026-12-11 23:17:44  
 
 ## Hit Rate by Setting × Cutoff
 
 | Setting | Cutoff 2021 | Cutoff 2022 | Cutoff 2023 |
 |---|---|---|---|
-| α=0.0 (semantic-only) | **90.7% (68/75)** | **88.0% (66/75)** | **86.7% (65/75)** |
-| α=0.25 | 80.0% (60/75) | 72.0% (54/75) | 68.0% (51/75) |
-| α=0.5 (default) | 80.0% (60/75) | 72.0% (54/75) | 70.7% (53/75) |
-| α=0.75 | 70.7% (53/75) | 64.0% (48/75) | 57.3% (43/75) |
-| α=1.0 (structural-only) | 41.3% (31/75) | 41.3% (31/75) | 26.7% (20/75) |
-| structural_only | 41.3% (31/75) | 41.3% (31/75) | 26.7% (20/75) |
-| semantic_only | **90.7% (68/75)** | **88.0% (66/75)** | **86.7% (65/75)** |
-| random_baseline | 76.4% (57.33/75.0) | 72.9% (54.67/75.0) | 60.9% (45.67/75.0) |
+| α=0.0 (semantic-only) | 90.7% (68/75) [82.0%, 95.4%] | **88.0% (66/75) [78.7%, 93.6%]** | **86.7% (65/75) [77.2%, 92.6%]** |
+| α=0.25 | 80.0% (60/75) [69.6%, 87.5%] | 72.0% (54/75) [61.0%, 80.9%] | 68.0% (51/75) [56.8%, 77.5%] |
+| α=0.5 (default) | 80.0% (60/75) [69.6%, 87.5%] | 72.0% (54/75) [61.0%, 80.9%] | 70.7% (53/75) [59.6%, 79.8%] |
+| α=0.75 | 70.7% (53/75) [59.6%, 79.8%] | 64.0% (48/75) [52.7%, 73.9%] | 57.3% (43/75) [46.1%, 67.9%] |
+| α=1.0 (structural-only) | 41.3% (31/75) [30.9%, 52.6%] | 41.3% (31/75) [30.9%, 52.6%] | 26.7% (20/75) [18.0%, 37.6%] |
+| structural_only | 41.3% (31/75) [30.9%, 52.6%] | 41.3% (31/75) [30.9%, 52.6%] | 26.7% (20/75) [18.0%, 37.6%] |
+| semantic_only | 90.7% (68/75) [82.0%, 95.4%] | **88.0% (66/75) [78.7%, 93.6%]** | **86.7% (65/75) [77.2%, 92.6%]** |
+| token_overlap (lexical) | **92.0% (69/75) [83.6%, 96.3%]** | 85.3% (64/75) [75.6%, 91.6%] | 76.0% (57/75) [65.2%, 84.2%] |
+| random_baseline | 45.7% (343/750) [42.2%, 49.3%] | 44.1% (331/750) [40.6%, 47.7%] | 34.1% (256/750) [30.8%, 37.6%] |
 
 ## Top Gaps — Latest Cutoff 2023 (alpha=0.5)
 
@@ -37,12 +38,13 @@
 ## Notes
 
 - **Alpha sweep:** [0.0, 0.25, 0.5, 0.75, 1.0]  
-- **Ablations:** structural_only, semantic_only, random_baseline  
+- **Ablations:** structural_only, semantic_only, token_overlap, random_baseline  
 - **Top-K evaluated per setting:** 75  
-- **Random baseline seeds:** [42, 123, 456]  
+- **Random baseline seeds:** [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]  
 - **Bold cells** indicate the best hit rate for that cutoff.  
 - **Structural-only** (α=1.0) and **semantic-only** (α=0.0) are included in the alpha sweep.  
-- **Random baseline** shuffles the α=0.5 candidate pairs, truncates to top-75 per seed, and reports mean hit rate over seeds.  
+- **Random baseline** draws top-75 across seeds 1..10 from the filtered unlinked candidate pool and reports pooled hit rate and 95% Wilson CI.  
+- **Token-overlap** ranks the same filtered candidate pool by Jaccard overlap of ≥4-character surface-form tokens (top-75).  
 
 ## Input Files
 

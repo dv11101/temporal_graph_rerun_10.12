@@ -49,16 +49,19 @@ for _p in (str(PROJECT_ROOT), str(HERE)):
         sys.path.insert(0, _p)
 
 import common  # noqa: E402
+from baselines import token_overlap_baseline  # noqa: E402
+from evaluation.validation_common import mcnemar, wilson_ci  # noqa: E402
 
 ALPHA_SWEEP = list(common.ALPHAS)
 ABLATION_SETTINGS = [
     ("structural_only", 1.0),
     ("semantic_only", 0.0),
-    ("random_baseline", None),  # uses alpha=0.5 gaps, shuffled
+    ("token_overlap", None),    # lexical baseline from shared candidate pool
+    ("random_baseline", None),  # 10-seed draw from shared candidate pool
 ]
 
 TOP_K_EVAL = common.TOP_K_EVAL  # 75
-RANDOM_SEEDS = [42, 123, 456]
+RANDOM_SEEDS = list(range(1, 11))  # 10 seeds (750 draws per cutoff)
 DEGENERATE_WARN_PAIRS = 10
 
 
@@ -175,24 +178,50 @@ def evaluate_gaps(gap_list: list[dict], ent_surfaces: dict[str, set[str]],
 
     scored = len(hits) + len(misses)
     hit_rate = len(hits) / scored if scored > 0 else 0.0
+    ci_lo, ci_hi = wilson_ci(len(hits), scored)
     return {
         "hits": len(hits),
         "misses": len(misses),
         "candidate_gaps_scored": scored,
         "hit_rate": round(hit_rate, 4),
+        "ci95": [round(ci_lo, 4), round(ci_hi, 4)],
         "top_hits": hits[:TOP_K_EVAL],
         "top_misses": misses[:TOP_K_EVAL],
+    }
+
+
+def paired_mcnemar(res_a: dict[str, Any], res_b: dict[str, Any]) -> dict[str, Any]:
+    """Paired McNemar test over candidate pairs shared between two top-K lists."""
+    def _hit_map(res: dict[str, Any]) -> dict[str, bool]:
+        out: dict[str, bool] = {}
+        for row in res.get("top_hits", []):
+            out[common.pair_key(row["entity_a"], row["entity_b"])] = True
+        for row in res.get("top_misses", []):
+            out[common.pair_key(row["entity_a"], row["entity_b"])] = False
+        return out
+
+    ma, mb = _hit_map(res_a), _hit_map(res_b)
+    shared = sorted(set(ma) & set(mb))
+    b = sum(1 for k in shared if ma[k] and not mb[k])
+    c = sum(1 for k in shared if not ma[k] and mb[k])
+    chi2, pval = mcnemar(b, c)
+    return {
+        "n_shared": len(shared),
+        "b": b,
+        "c": c,
+        "chi2": round(chi2, 4),
+        "p_value": round(pval, 6),
     }
 
 
 def evaluate_random_baseline(gap_list: list[dict], ent_surfaces: dict[str, set[str]],
                              paper_idx: dict[str, set[str]],
                              seeds: list[int] = RANDOM_SEEDS) -> dict[str, Any]:
-    """Shuffle alpha=0.5 gaps per seed, truncate to TOP_K_EVAL, then score."""
+    """Draw TOP_K_EVAL random pairs from the shared candidate pool per seed."""
     if len(gap_list) < 2:
         return {
             "hits": 0, "misses": 0, "candidate_gaps_scored": 0,
-            "hit_rate": 0.0, "top_hits": [],
+            "hit_rate": 0.0, "ci95": [0.0, 0.0], "top_hits": [],
             "note": "fewer than 2 gaps for random baseline",
         }
 
@@ -205,20 +234,21 @@ def evaluate_random_baseline(gap_list: list[dict], ent_surfaces: dict[str, set[s
         per_seed_results.append(evaluate_gaps(top_k_random, ent_surfaces, paper_idx))
 
     hit_rates = [r["hit_rate"] for r in per_seed_results]
-    mean_hr = sum(hit_rates) / len(hit_rates) if hit_rates else 0.0
-    mean_hits = sum(r["hits"] for r in per_seed_results) / len(per_seed_results)
-    mean_scored = sum(r["candidate_gaps_scored"] for r in per_seed_results) / len(per_seed_results)
+    total_hits = sum(int(r["hits"]) for r in per_seed_results)
+    total_scored = sum(int(r["candidate_gaps_scored"]) for r in per_seed_results)
+    pooled_hr = total_hits / total_scored if total_scored else 0.0
+    ci_lo, ci_hi = wilson_ci(total_hits, total_scored)
 
     return {
-        "hits": round(mean_hits, 2),
-        "misses": round(mean_scored - mean_hits, 2),
-        "candidate_gaps_scored": round(mean_scored, 2),
-        "hit_rate": round(mean_hr, 4),
+        "hits": total_hits,
+        "misses": total_scored - total_hits,
+        "candidate_gaps_scored": total_scored,
+        "hit_rate": round(pooled_hr, 4),
+        "ci95": [round(ci_lo, 4), round(ci_hi, 4)],
         "per_seed_hit_rates": hit_rates,
         "top_hits": per_seed_results[0]["top_hits"] if per_seed_results else [],
-        "seeds": seeds,
-        "note": f"mean over {len(seeds)} random shuffles, each truncated to "
-                f"top-{TOP_K_EVAL} (matching alpha-sweep evaluation size)",
+        "seeds": list(seeds),
+        "note": f"pooled over {len(seeds)} random draws of {TOP_K_EVAL} from candidate pool",
     }
 
 
@@ -280,25 +310,48 @@ def evaluate_domain_cutoff(domain: str, cutoff: int, view: Any) -> dict[str, Any
     semantic["setting"] = "semantic_only"
     ablation_results["semantic_only"] = semantic
 
-    alpha05_path = common.gap_path(domain, cutoff, 0.5)
-    alpha05_gaps = load_gaps(alpha05_path)
-    if alpha05_gaps:
+    cand_path = common.candidate_path(domain, cutoff)
+    cand_pool = load_gaps(cand_path)
+    pool_source = cand_path.name
+    if not cand_pool:
+        cand_path = common.gap_path(domain, cutoff, 0.5)
+        cand_pool = load_gaps(cand_path)
+        pool_source = cand_path.name
+
+    if cand_pool:
         t0 = time.time()
-        random_result = evaluate_random_baseline(alpha05_gaps, ent_surfaces, paper_idx)
+        lex_pairs = token_overlap_baseline(domain, cutoff, cand_pool, view, top_k=TOP_K_EVAL)
+        lex_result = evaluate_gaps(lex_pairs, ent_surfaces, paper_idx)
+        lex_result["elapsed_seconds"] = round(time.time() - t0, 2)
+        lex_result["setting"] = "token_overlap"
+        lex_result["pool"] = pool_source
+        ablation_results["token_overlap"] = lex_result
+        print(f"    token_overlap: hit_rate={lex_result['hit_rate']:.2%} "
+              f"({lex_result['hits']}/{lex_result['candidate_gaps_scored']}) "
+              f"CI95={lex_result['ci95']}")
+
+        t0 = time.time()
+        random_result = evaluate_random_baseline(cand_pool, ent_surfaces, paper_idx)
         random_result["elapsed_seconds"] = round(time.time() - t0, 2)
         random_result["setting"] = "random_baseline"
+        random_result["pool"] = pool_source
         ablation_results["random_baseline"] = random_result
         print(f"    random_baseline: hit_rate={random_result['hit_rate']:.2%} "
-              f"(mean {random_result['hits']}/{random_result['candidate_gaps_scored']} "
-              f"hits per seed) seeds={random_result['seeds']} "
-              f"per_seed_rates={random_result.get('per_seed_hit_rates')}")
+              f"({random_result['hits']}/{random_result['candidate_gaps_scored']}) "
+              f"CI95={random_result['ci95']} seeds={len(random_result['seeds'])}")
     else:
-        ablation_results["random_baseline"] = {
-            "hit_rate": 0.0, "hits": 0, "misses": 0,
-            "candidate_gaps_scored": 0, "elapsed_seconds": 0.0,
-            "top_hits": [], "setting": "random_baseline",
-            "note": "no alpha=0.5 gaps file",
-        }
+        for name in ("token_overlap", "random_baseline"):
+            ablation_results[name] = {
+                "hit_rate": 0.0, "hits": 0, "misses": 0,
+                "candidate_gaps_scored": 0, "ci95": [0.0, 0.0],
+                "elapsed_seconds": 0.0, "top_hits": [], "setting": name,
+                "note": "no candidate pool file",
+            }
+
+    ablation_results["mcnemar_sem_vs_token"] = paired_mcnemar(
+        semantic, ablation_results["token_overlap"])
+    ablation_results["mcnemar_sem_vs_alpha05"] = paired_mcnemar(
+        semantic, sweep_results.get("0.5", {}))
 
     elapsed = time.time() - t_start
     print(f"    Cutoff {cutoff} done in {elapsed:.1f}s")
@@ -348,6 +401,7 @@ def write_ablation_md(domain: str, cutoffs: list[int],
         "0.5": "α=0.5 (default)",
         "0.75": "α=0.75",
         "1.0": "α=1.0 (structural-only)",
+        "token_overlap": "token_overlap (lexical)",
     }
 
     for setting in settings_order:
@@ -360,7 +414,9 @@ def write_ablation_md(domain: str, cutoffs: list[int],
                 hr = val.get("hit_rate", 0.0)
                 h = val.get("hits", 0)
                 s = val.get("candidate_gaps_scored", 0)
-                cell = f"{hr:.1%} ({h}/{s})"
+                ci = val.get("ci95")
+                ci_txt = f" [{ci[0]:.1%}, {ci[1]:.1%}]" if ci else ""
+                cell = f"{hr:.1%} ({h}/{s}){ci_txt}"
                 if hr == best_per_cutoff.get(cutoff, -1) and hr > 0:
                     cell = f"**{cell}**"
                 cells.append(cell)
@@ -405,7 +461,8 @@ def write_ablation_md(domain: str, cutoffs: list[int],
         f"- **Random baseline seeds:** {RANDOM_SEEDS}  ",
         "- **Bold cells** indicate the best hit rate for that cutoff.  ",
         "- **Structural-only** (α=1.0) and **semantic-only** (α=0.0) are included in the alpha sweep.  ",
-        "- **Random baseline** shuffles the α=0.5 candidate pairs, truncates to top-75 per seed, and reports mean hit rate over seeds.  ",
+        "- **Random baseline** draws top-75 across seeds 1..10 from the filtered unlinked candidate pool and reports pooled hit rate and 95% Wilson CI.  ",
+        "- **Token-overlap** ranks the same filtered candidate pool by Jaccard overlap of ≥4-character surface-form tokens (top-75).  ",
         "",
         "## Input Files",
         "",
